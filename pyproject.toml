@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "OpenFisca-CEQ"
-version = "2.0.0"
+version = "2.0.1"
 description = "OpenFisca tax and benefit system for CEQ"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -22,7 +22,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
 ]
 dependencies = [
-    "OpenFisca-Survey-Manager >=6.2.0,<7.0",
+    "OpenFisca-Survey-Manager >=6.7.0,<7.0",
     "OpenFisca-Core >=44.0.0,<47.0",
     "importlib-metadata",
     "python-slugify",

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1 - Dépendances
+
+* Autorise OpenFisca-Core 45 et 46 (`<47`) et exige OpenFisca-Survey-Manager ≥ 6.7.0
+  (qui accepte Core 46 et pyarrow récent). Débloque les mises à jour de sécurité
+  (pytest 9, pyarrow ≥ 23.0.1) des paquets pays. Verrou rafraîchi.
+
 ## 2.0.0 - Scission cœur / études (BREAKING)
 
 Séparation du cœur réutilisable et des études pays Afrique de l'Ouest. Les études
