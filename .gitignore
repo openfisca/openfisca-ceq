@@ -5,6 +5,7 @@
 build
 dist
 .pytest_cache
+.ruff_cache
 .venv
 # Editors
 
@@ -18,7 +19,9 @@ dist
 
 .DS_Store
 *~
-notebooks/.ipynb_checkpoints/*-checkpoint.ipynb
 
 # MkDocs build output
 site
+
+# Agent harness (pi) local state
+.pi/ghost-autocomplete/
