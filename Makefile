@@ -49,5 +49,6 @@ docs-serve:
 test: check-syntax-errors check-style
 	@# Launch tests from openfisca_ceq/tests directory (and not .) because TaxBenefitSystem must be initialized
 	@# before parsing source files containing formulas.
-	@# The core tests are data-free YAML cases (openfisca_ceq/tests/formulas).
+	@# The core tests are data-free: YAML cases (openfisca_ceq/tests/formulas) and pytest modules,
+	@# both collected by `openfisca test`.
 	uv run openfisca test --country-package openfisca_ceq openfisca_ceq/tests

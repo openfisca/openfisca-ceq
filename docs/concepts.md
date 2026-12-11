@@ -59,6 +59,24 @@ gross_income = market_income_plus_pensions + direct_transfers
 taxable_income = gross_income - nontaxable_income
 ```
 
+!!! warning "Écart avec l'implémentation Banque mondiale pour la Tunisie"
+    Le cœur suit la définition du manuel CEQ : `gross_income` part de
+    `market_income_plus_pensions`, qui **retranche les cotisations retraite**
+    (`contributions_pensions`, pensions traitées comme revenu différé).
+
+    Les do-files de la Banque mondiale pour la Tunisie (`11_income_concepts.do`),
+    exécutés dans un scénario « pensions = revenu différé » dégénéré (`pens = 0`),
+    calculent au contraire `gross = ym + dtr` : revenu du marché plus transferts
+    directs, **sans** retrancher les cotisations. Les deux définitions de
+    `gross_income` — et donc de `taxable_income`, qui en dérive — diffèrent du montant
+    des cotisations retraite.
+
+    Ce n'est pas une erreur d'implémentation. La cascade principale
+    `market_income → net_market_income → disposable_income → consumable_income →
+    final_income` n'est pas concernée : les deux implémentations y concordent. Un pays
+    qui veut reproduire la définition Banque mondiale surcharge `gross_income` dans
+    son paquet (cf. issue [#80](https://github.com/openfisca/openfisca-ceq/issues/80)).
+
 ## Disposable income (`disposable_income`)
 
 ```python

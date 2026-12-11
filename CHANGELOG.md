@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.2 - Déciles et tests du cœur
+
+* Correction : les variables `decile_*_per_capita` levaient `ValueError` (dépaquetage)
+  quand la population comptait moins de ménages que de déciles ; elles valent désormais 0
+  dans ce cas. Les sept déciles passent tous par `compute_decile_income_per_capita`.
+* Tests sans données (pytest, collectés par `openfisca test`) des déciles par tête
+  (rang, pondération, effet de la taille du ménage) et de la valorisation des coûts
+  unitaires d'éducation (`add_ceq_education_unit_cost`).
+* Documentation de l'écart de `gross_income` entre le manuel CEQ et les do-files
+  Banque mondiale pour la Tunisie (#80).
+
 ## 2.0.1 - Dépendances
 
 * Autorise OpenFisca-Core 45 et 46 (`<47`) et exige OpenFisca-Survey-Manager ≥ 6.7.0

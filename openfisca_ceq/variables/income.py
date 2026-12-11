@@ -76,6 +76,13 @@ class gross_income(Variable):
     entity = Household
     definition_period = YEAR
     label = "Gross income"
+    documentation = """
+    CEQ handbook definition: market income plus pensions (net of pension
+    contributions) plus direct transfers. The World Bank CEQ do-files for Tunisia
+    (degenerate PDI scenario, pens = 0) use market income plus direct transfers
+    without deducting contributions; both definitions differ by the pension
+    contributions. See docs/concepts.md and issue #80.
+    """
 
     def formula(household, period):
         market_income_plus_pensions = household("market_income_plus_pensions", period)

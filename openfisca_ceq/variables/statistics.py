@@ -12,22 +12,9 @@ class decile_disposable_income_per_capita(Variable):
     label = "Decile of disposable income per capita"
 
     def formula(household, period):
-        disposable_income = household("disposable_income", period)
-        number_of_people_per_household = household(
-            "number_of_people_per_household", period
+        return compute_decile_income_per_capita(
+            income="disposable_income", household=household, period=period
         )
-        weights = household("household_weight", period) * household(
-            "number_of_people_per_household", period
-        )
-        labels = np.arange(1, 11)
-        decile, _ = mark_weighted_percentiles(
-            disposable_income / number_of_people_per_household,
-            labels,
-            weights,
-            method=2,
-            return_quantiles=True,
-        )
-        return decile
 
 
 class decile_market_income_per_capita(Variable):
@@ -37,22 +24,9 @@ class decile_market_income_per_capita(Variable):
     label = "Decile of market income per capita"
 
     def formula(household, period):
-        market_income = household("market_income", period)
-        number_of_people_per_household = household(
-            "number_of_people_per_household", period
+        return compute_decile_income_per_capita(
+            income="market_income", household=household, period=period
         )
-        weights = household("household_weight", period) * household(
-            "number_of_people_per_household", period
-        )
-        labels = np.arange(1, 11)
-        decile, _ = mark_weighted_percentiles(
-            market_income / number_of_people_per_household,
-            labels,
-            weights,
-            method=2,
-            return_quantiles=True,
-        )
-        return decile
 
 
 class decile_consumable_income_per_capita(Variable):
@@ -133,11 +107,11 @@ def compute_decile_income_per_capita(income, household, period):
         "number_of_people_per_household", period
     )
     labels = np.arange(1, 11)
-    decile, _ = mark_weighted_percentiles(
+    # Sans ``return_quantiles`` : avec moins d'observations que de déciles,
+    # ``mark_weighted_percentiles`` renvoie un tableau nul seul (pas de tuple).
+    return mark_weighted_percentiles(
         income / number_of_people_per_household,
         labels,
         weights,
         method=2,
-        return_quantiles=True,
     )
-    return decile
