@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.2.0 - Statistiques sur tableaux
+
+* Nouveau module `openfisca_ceq.tools.statistics` : fonctions pures sur tableaux, sans
+  scénario ni système socio-fiscal — `per_capita`, `person_weights`, `weighted_mean`,
+  `gini`, `bottom_share`, `top_share`, `headcount`, `decile_labels`, `decile_table`,
+  `incidence_by_group`, `concentration_shares`, `concentration_coefficient`,
+  `inequality_table`. Aucune n'arrondit.
+* Elles reprennent à 1e-12 en relatif les calculs des dépôts pays (`weighted_gini`, moyennes,
+  taux de pauvreté et tableau par décile de ceq-tunisie ; Gini, parts du bas et du haut,
+  incidence et parts de concentration d'openfisca-ceq-afrique-ouest, sans leurs arrondis) et la
+  formule des variables `decile_*_per_capita` : tests `openfisca_ceq/tests/test_tools_statistics.py`
+  (références gelées ou appelées dans openfisca-survey-manager). `concentration_coefficient` est
+  nouveau : testé par ses propriétés (égal au Gini classé par lui-même, nul pour un forfait par
+  tête, opposé du Gini en classement inversé).
+
 ## 2.1.0 - Déciles : alias déprécié et dépendances documentées
 
 * `decile_survey_income_per_capita` devient un alias déprécié de
