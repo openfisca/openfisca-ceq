@@ -241,9 +241,9 @@ def depenses_ht_hd_postes_function_creator(
     """
     # Almost identical to openfisca-france-indirect-taxation eponymous function
     assert tax_rate is not None
-    assert imported_share is None or isinstance(
-        imported_share, float
-    ), "imported_share = {} should be None or a float".format(imported_share)
+    assert imported_share is None or isinstance(imported_share, float), (
+        "imported_share = {} should be None or a float".format(imported_share)
+    )
 
     def func(
         entity,

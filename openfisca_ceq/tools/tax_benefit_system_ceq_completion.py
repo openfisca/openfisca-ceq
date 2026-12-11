@@ -96,10 +96,10 @@ def add_ceq_framework(
         )
 
     ignored_variables = country_variables
-    assert not country_variables.intersection(
-        ceq_computed_variables
-    ), "Some country variables matches computed CEQ variables: {}".format(
-        country_variables.intersection(ceq_computed_variables)
+    assert not country_variables.intersection(ceq_computed_variables), (
+        "Some country variables matches computed CEQ variables: {}".format(
+            country_variables.intersection(ceq_computed_variables)
+        )
     )
 
     country_tax_benefit_system.add_variables_from_directory(

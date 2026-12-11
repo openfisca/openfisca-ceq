@@ -37,14 +37,14 @@ Retranche les impôts directs et les cotisations hors retraite.
 
 ```python
 direct_taxes = (
-    personal_income_tax + corporate_income_tax + payroll_tax + property_tax + other_taxes
+    personal_income_tax
+    + corporate_income_tax
+    + payroll_tax
+    + property_tax
+    + other_taxes
 )
-contributions_health = (
-    employer_ + employee_ + self_employed_contributions_health
-)
-other_contributions = (
-    employer_ + employee_ + self_employed_other_contributions
-)
+contributions_health = employer_ + employee_ + self_employed_contributions_health
+other_contributions = employer_ + employee_ + self_employed_other_contributions
 net_market_income = market_income_plus_pensions - (
     direct_taxes + contributions_health + other_contributions
 )
@@ -70,7 +70,10 @@ disposable_income = net_market_income + direct_transfers
 ```python
 indirect_taxes = value_added_tax + sales_tax + excise_taxes + customs_duties
 indirect_subsidies = (
-    electricity_subsidies + fuel_subsidies + food_subsidies + agricultural_inputs_subsidies
+    electricity_subsidies
+    + fuel_subsidies
+    + food_subsidies
+    + agricultural_inputs_subsidies
 )
 consumable_income = disposable_income + indirect_subsidies - indirect_taxes
 ```
@@ -82,13 +85,18 @@ de l'État, nets des frais d'usager.
 
 ```python
 education_net_transfers = (
-    pre_school + primary_education + secondary_education + tertiary_education
+    pre_school
+    + primary_education
+    + secondary_education
+    + tertiary_education
     - school_fees
 )
 
 health_net_transfers = (
-    health_contributory + health_noncontributory
-    + health_in_patient + health_out_patient
+    health_contributory
+    + health_noncontributory
+    + health_in_patient
+    + health_out_patient
     - health_copay_fees
 )
 
