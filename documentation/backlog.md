@@ -36,7 +36,7 @@ aucune PR ouverte. Les plans réalisés sont archivés dans `documentation/archi
 - [x] **Versions Python** : CI sur 3.11/3.12/3.13 ; plancher 3.11 aligné sur openfisca-core.
 - [ ] **Alerte Dependabot #164 (critique)** : `tables` 3.10.2 (PyTables, RCE via attributs
       HDF5 dépicklisés, GHSA-3r7g-mq96-7hhc), tiré par `openfisca-survey-manager`. Pas de
-      version corrigée à ce jour (plage vulnérable ≤ 3.11.1, revérifiée) ; suivre l'avis et relocker dès qu'un correctif sort (ou rendre `tables` optionnel
+      version corrigée à ce jour (plage vulnérable ≤ 3.11.1, dernière `tables` 3.11.1, revérifiée le 2026-12-11) ; suivre l'avis et relocker dès qu'un correctif sort (ou rendre `tables` optionnel
       côté survey-manager).
 - [x] **Fin de Python 3.11** : décidé — on suit openfisca-core (`requires-python >=3.11`),
       donc 3.11 reste le plancher.
@@ -68,7 +68,10 @@ aucune PR ouverte. Les plans réalisés sont archivés dans `documentation/archi
       reprendre les tâches pays de l'ancien fichier `TODO` du cœur (supprimé ici, voir
       l'historique git : fiscalité des revenus non salariaux, accises, inversion des revenus
       nets Mali / Côte d'Ivoire).
-- [ ] **Transférer les issues pays** restantes vers le dépôt études (le cœur n'a plus que #80).
+- [x] **Transférer les issues pays** : soldé, le cœur n'a plus d'issue ouverte (#80 fermée).
+- [ ] **survey-manager : import déprécié** — `policy/simulations.py` importe
+      `openfisca_survey_manager.utils` (`DeprecationWarning` à l'import, 6.7.1 et `master`).
+      Signalé en amont : openfisca/openfisca-survey-manager#405. Rien à faire ici ; suivre l'issue.
 
 ## Fait récemment
 
