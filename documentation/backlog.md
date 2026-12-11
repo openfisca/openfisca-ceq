@@ -19,6 +19,11 @@ aucune PR ouverte. Les plans réalisés sont archivés dans `documentation/archi
 - [x] **Ancien TODO (2020)** → repris dans openfisca/openfisca-ceq-afrique-ouest#3
       (points encore ouverts ; texte intégral : `git show 890d0f5:TODO`).
 - [x] **Versions Python** : CI sur 3.11/3.12/3.13 ; fin de 3.11 à décider plus tard.
+- [ ] **Alerte Dependabot #164 (critique)** : `tables` 3.10.2 (PyTables, RCE via attributs
+      HDF5 dépicklisés), tiré par `openfisca-survey-manager`. Pas de version corrigée à ce
+      jour ; suivre l'avis et relocker dès qu'un correctif sort (ou rendre `tables` optionnel
+      côté survey-manager).
+- [ ] **Fin de Python 3.11** : à décider (CI 3.11/3.12/3.13 ; checks requis à ajuster).
 - [ ] **pre-commit** : `ruff-pre-commit` figé en v0.8.4 ; aligner sur la version verrouillée.
 
 ## Écosystème (autres dépôts — à coordonner)
