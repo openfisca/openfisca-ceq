@@ -13,11 +13,12 @@ aucune PR ouverte. Les plans réalisés sont archivés dans `documentation/archi
 - [ ] **Compléter les tests du cœur** : déciles `decile_*_per_capita` (statistiques
       multi-ménages) et valorisation des coûts unitaires d'éducation
       (`add_ceq_education_unit_cost`) non couverts.
-- [ ] **Homepage du dépôt GitHub** vide → pointer vers le site Pages.
-- [ ] **Checks CI requis** : la protection de `master` n'exige aucun check
-      (`required_status_checks.contexts = []`) ; `.github/REQUIRED_CHECKS.md` recommande
-      `Test (Python 3.11)`, `Test (Python 3.12)`, `Lint`, `Build`. À activer ou à abandonner.
-- [ ] **Versions Python** : CI sur 3.11/3.12 ; envisager 3.13 (et la fin de 3.11).
+- [x] **Homepage** : GitHub et pyproject pointent vers https://openfisca.github.io/openfisca-ceq/
+- [x] **Checks CI requis** : la protection de `master` exige `Lint`, `Test (Python 3.11)`,
+      `Test (Python 3.12)`, `Build` (strict). À mettre à jour si la matrice Python change.
+- [x] **Ancien TODO (2020)** → repris dans openfisca/openfisca-ceq-afrique-ouest#3
+      (points encore ouverts ; texte intégral : `git show 890d0f5:TODO`).
+- [x] **Versions Python** : CI sur 3.11/3.12/3.13 ; fin de 3.11 à décider plus tard.
 - [ ] **pre-commit** : `ruff-pre-commit` figé en v0.8.4 ; aligner sur la version verrouillée.
 
 ## Écosystème (autres dépôts — à coordonner)
