@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0 - Déciles : alias déprécié et dépendances documentées
+
+* `decile_survey_income_per_capita` devient un alias déprécié de
+  `decile_market_income_plus_pensions_per_capita` (il calculait déjà sur
+  `market_income_plus_pensions`) : il émet un `DeprecationWarning` et sera retiré en 3.0.
+  Migrer vers `decile_market_income_plus_pensions_per_capita`.
+* Documentation des dépendances des déciles : `household_weight` et
+  `number_of_people_per_household` doivent être fournies par le pays ou l'étude
+  (`documentation` des variables `decile_*_per_capita` et section de `docs/usage.md`).
+
 ## 2.0.2 - Déciles et tests du cœur
 
 * Correction : les variables `decile_*_per_capita` levaient `ValueError` (dépaquetage)

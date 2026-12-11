@@ -33,6 +33,31 @@ Tous les paramètres propres à une étude sont **keyword-only** et optionnels :
     `add_ceq_framework` refuse un TBS qui contient déjà les variables CEQ *calculées*.
     Il s'applique au système d'un **package pays**, pas au paquet CEQ lui-même.
 
+## Dépendances des déciles
+
+Les variables `decile_*_per_capita` (ménage) classent les ménages par revenu **par
+tête** (revenu du ménage / `number_of_people_per_household`), avec la pondération
+individuelle `household_weight * number_of_people_per_household`. Ces deux variables
+**ne sont pas définies par le cœur** : le paquet pays ou l'étude doit les fournir
+(variables d'entrée ou calculées, entité ménage), p. ex. via `extra_variables` :
+
+```python
+class household_weight(Variable):
+    value_type = float
+    entity = Household
+    definition_period = YEAR
+    default_value = 1.0
+    label = "Household weight"
+```
+
+Sans elles, le calcul d'un décile lève `VariableNotFoundError`. Avec moins de ménages
+que de déciles, tous les déciles valent 0.
+
+!!! warning "`decile_survey_income_per_capita` est déprécié"
+    Ce n'est qu'un alias de `decile_market_income_plus_pensions_per_capita` (la
+    variable `survey_income` a quitté le cœur en 2.0). Il émet un `DeprecationWarning`
+    et sera retiré en 3.0.
+
 ## Exemples réels
 
 - **[ceq-tunisie](https://github.com/openfisca/ceq-tunisie)** : premier consommateur
