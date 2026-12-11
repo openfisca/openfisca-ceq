@@ -1,11 +1,10 @@
 import configparser
 import logging
 import os
-import pandas as pd
-
-
-from openfisca_survey_manager.coicop import build_raw_coicop_nomenclature
 from pathlib import Path
+
+import pandas as pd
+from openfisca_survey_manager.coicop import build_raw_coicop_nomenclature
 
 # Get config directory using XDG Base Directory specification
 # Fallback to ~/.config if XDG_CONFIG_HOME is not set
@@ -25,9 +24,7 @@ config_parser = configparser.ConfigParser()
 config_parser.read(os.path.join(config_files_directory, "raw_data.ini"))
 consumption_items_directory = config_parser.get("ceq", "consumption_items_directory")
 assert os.path.exists(consumption_items_directory), (
-    "Consumption items directory {} does not exists, please create it and add countries consumption items files".format(
-        consumption_items_directory
-    )
+    f"Consumption items directory {consumption_items_directory} does not exists, please create it and add countries consumption items files"
 )
 
 
@@ -58,22 +55,24 @@ def country_code(country):
         return country_code_by_country[country]
     except KeyError:
         raise KeyError(
-            "Code pays absent pour {!r}. Renseignez l'option 'country_codes' de la "
+            f"Code pays absent pour {country!r}. Renseignez l'option 'country_codes' de la "
             "section [ceq] de raw_data.ini (ex. 'senegal:SEN,mali:MLI,"
-            "cote_d_ivoire:CIV').".format(country)
-        )
+            "cote_d_ivoire:CIV')."
+        ) from None
 
 
 def build_label_by_code_coicop(
     country,
     additional_variables=None,
     new_code_coicop_variable="nouveau__code",
-    fillna=dict(),
+    fillna=None,
     filter_expression=None,
 ):
+    if fillna is None:
+        fillna = {}
     consumption_items_file_path = os.path.join(
         consumption_items_directory,
-        "Produits_{}.xlsx".format(country_code(country)),
+        f"Produits_{country_code(country)}.xlsx",
     )
     if additional_variables is None:
         additional_variables = []
@@ -93,7 +92,7 @@ def build_label_by_code_coicop(
             }
         )
         .filter(
-            ["label_variable", "code_coicop", "variable_name"] + additional_variables
+            ["label_variable", "code_coicop", "variable_name", *additional_variables]
         )
         .fillna(fillna)
         .dropna()
@@ -152,8 +151,10 @@ def build_complete_label_coicop_data_frame(country, file_path=None, deduplicate=
 
 
 def build_tax_rate_by_code_coicop(
-    country, tax_variables=None, fillna=dict(), filter_expression=None
+    country, tax_variables=None, fillna=None, filter_expression=None
 ):
+    if fillna is None:
+        fillna = {}
     assert tax_variables is not None
     label_by_code_coicop = (
         build_label_by_code_coicop(

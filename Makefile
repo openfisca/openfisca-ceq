@@ -38,6 +38,7 @@ check-style:
 	@# Do not analyse .gitignored files.
 	@# `make` needs `$$` to output `$`. Ref: http://stackoverflow.com/questions/2382764.
 	uv run ruff check `git ls-files | grep "\.py$$"`
+	uv run ruff format --check `git ls-files | grep "\.py$$"`
 
 docs:
 	uv run --extra docs mkdocs build --strict

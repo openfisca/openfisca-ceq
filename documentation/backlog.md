@@ -18,17 +18,23 @@ aucune PR ouverte. Les plans réalisés sont archivés dans `documentation/archi
       `Test (Python 3.12)`, `Build` (strict). À mettre à jour si la matrice Python change.
 - [x] **Ancien TODO (2020)** → repris dans openfisca/openfisca-ceq-afrique-ouest#3
       (points encore ouverts ; texte intégral : `git show 890d0f5:TODO`).
-- [x] **Versions Python** : CI sur 3.11/3.12/3.13 ; fin de 3.11 à décider plus tard.
+- [x] **Versions Python** : CI sur 3.11/3.12/3.13 ; plancher 3.11 aligné sur openfisca-core.
 - [ ] **Alerte Dependabot #164 (critique)** : `tables` 3.10.2 (PyTables, RCE via attributs
       HDF5 dépicklisés), tiré par `openfisca-survey-manager`. Pas de version corrigée à ce
       jour ; suivre l'avis et relocker dès qu'un correctif sort (ou rendre `tables` optionnel
       côté survey-manager).
-- [ ] **Fin de Python 3.11** : à décider (CI 3.11/3.12/3.13 ; checks requis à ajuster).
-- [ ] **Règles ruff élargies** : ruff 0.17 active par défaut UP, C4, B, I, SIM, RUF, LOG
-      (123 constats sur `openfisca_ceq`, dont 65 corrigibles auto). On a figé
-      `select = ["E4", "E7", "E9", "F"]` ; adopter les nouvelles règles délibérément
-      (PR dédiée `ruff check --fix` + revue de B006/B008). `ruff format` appliqué et
-      pre-commit aligné sur v0.17.6 ; envisager `ruff format --check` en CI.
+- [x] **Fin de Python 3.11** : décidé — on suit openfisca-core (`requires-python >=3.11`),
+      donc 3.11 reste le plancher.
+- [ ] **Python 3.14** : openfisca-core déclare 3.11–3.15 ; ajouter 3.14 à la matrice CI
+      et aux classifiers quand les dépendances (`tables`, survey-manager) le permettent.
+- [x] **Règles ruff élargies** : `select` = E4, E7, E9, F, UP, C4, B, I, SIM, RUF, LOG ;
+      corrections auto + manuelles (B006/B008 → `None`, logger de module, `raise … from None`,
+      `NamedTemporaryFile` en contexte) ; `ruff format --check` en CI (job Lint) et dans
+      `make check-style`. Au passage : `year_stop_by_year_start` (branche `start`/`stop` de
+      `variables_generator.py`) était un `zip` appelé avec `.items()` → `dict(pairwise(...))`.
+- [ ] **Branche taux variables dans le temps** (`variables_generator.py`, colonnes
+      `start`/`stop`) : non testée et douteuse (`reference_rates.start` sur une liste,
+      `start_years + stop_years` additionne des tableaux numpy). À tester ou retirer.
 
 ## Écosystème (autres dépôts — à coordonner)
 

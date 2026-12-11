@@ -15,14 +15,14 @@ import logging
 import os
 
 import numexpr as ne
-
-from openfisca_core.model_api import Variable, YEAR
+from openfisca_core.model_api import YEAR, Variable
 
 from openfisca_ceq import (
     CountryTaxBenefitSystem as CEQTaxBenefitSystem,
+)
+from openfisca_ceq import (
     entities,
 )
-
 
 log = logging.getLogger(__name__)
 
@@ -66,7 +66,7 @@ def add_ceq_framework(
     :return: le TBS complété.
     """
     country_entities = country_tax_benefit_system.entities
-    entities_by_name = dict((entity.key, entity) for entity in country_entities)
+    entities_by_name = {entity.key: entity for entity in country_entities}
     entities.Person = entities_by_name["person"]
     entities.Household = entities_by_name["household"]
     country_variables = set(country_tax_benefit_system.variables.keys())
@@ -75,14 +75,14 @@ def add_ceq_framework(
     if input_intersection_country:
         log.info(
             "Country variables replacing CEQ input variables:\n{}".format(
-                " - " + ("\n - ").join(list(sorted(input_intersection_country)))
+                " - " + ("\n - ").join(sorted(input_intersection_country))
             )
         )
     input_difference_country = ceq_input_variables.difference(country_variables)
     if input_difference_country:
         log.info(
             "Missing CEQ input variables:\n{}".format(
-                " - " + ("\n - ").join(list(sorted(input_difference_country)))
+                " - " + ("\n - ").join(sorted(input_difference_country))
             )
         )
     computed_intersection_country = ceq_computed_variables.intersection(
@@ -91,15 +91,13 @@ def add_ceq_framework(
     if computed_intersection_country:
         log.info(
             "Country variables replacing CEQ computed variables:\n{}".format(
-                " - " + ("\n - ").join(list(sorted(computed_intersection_country)))
+                " - " + ("\n - ").join(sorted(computed_intersection_country))
             )
         )
 
     ignored_variables = country_variables
     assert not country_variables.intersection(ceq_computed_variables), (
-        "Some country variables matches computed CEQ variables: {}".format(
-            country_variables.intersection(ceq_computed_variables)
-        )
+        f"Some country variables matches computed CEQ variables: {country_variables.intersection(ceq_computed_variables)}"
     )
 
     country_tax_benefit_system.add_variables_from_directory(
@@ -111,12 +109,12 @@ def add_ceq_framework(
             set(country_tax_benefit_system.variables.keys())
         )
         for missing_income_variable in missing_income_variables:
-            definitions_by_name = dict(
-                definition_period=YEAR,
-                entity=entities_by_name["person"],
-                label=missing_income_variable,
-                value_type=float,
-            )
+            definitions_by_name = {
+                "definition_period": YEAR,
+                "entity": entities_by_name["person"],
+                "label": missing_income_variable,
+                "value_type": float,
+            }
             country_tax_benefit_system.add_variable(
                 type(missing_income_variable, (Variable,), definitions_by_name)
             )
@@ -146,27 +144,27 @@ def add_ceq_education_unit_cost(country_tax_benefit_system, unit_cost_by_categor
         {``pre_school``, ``primary_education``, ``secondary_education``,
         ``tertiary_education``} — agnostique du pays (l'étude fournit ses coûts).
     """
-    entities_by_name = dict(
-        (entity.key, entity) for entity in country_tax_benefit_system.entities
-    )
+    entities_by_name = {
+        entity.key: entity for entity in country_tax_benefit_system.entities
+    }
 
-    definitions_by_name = dict(
-        definition_period=YEAR,
-        entity=entities_by_name["person"],
-        label="Niveau d'enseignement de l'élève ou de l'étudiant",
-        value_type=float,
-    )
+    definitions_by_name = {
+        "definition_period": YEAR,
+        "entity": entities_by_name["person"],
+        "label": "Niveau d'enseignement de l'élève ou de l'étudiant",
+        "value_type": float,
+    }
     country_tax_benefit_system.add_variable(
         type("eleve_enseignement_niveau", (Variable,), definitions_by_name)
     )
     del definitions_by_name
-    definitions_by_name = dict(
-        definition_period=YEAR,
-        entity=entities_by_name["person"],
-        label="L'élève ou de l'étudiant fréquente l'enseignement public",
-        value_type=float,
-        default_value=1.0,
-    )
+    definitions_by_name = {
+        "definition_period": YEAR,
+        "entity": entities_by_name["person"],
+        "label": "L'élève ou de l'étudiant fréquente l'enseignement public",
+        "value_type": float,
+        "default_value": 1.0,
+    }
     country_tax_benefit_system.add_variable(
         type("eleve_enseignement_public", (Variable,), definitions_by_name)
     )
@@ -189,12 +187,7 @@ def add_ceq_education_unit_cost(country_tax_benefit_system, unit_cost_by_categor
                 # être liées aux noms de l'expression.
                 niveau = entity("eleve_enseignement_niveau", period_arg)
                 public = entity("eleve_enseignement_public", period_arg)
-                expression = (
-                    "(niveau == {enseignement_niveau}) * public * {cost}".format(
-                        enseignement_niveau=enseignement_niveau,
-                        cost=cost,
-                    )
-                )
+                expression = f"(niveau == {enseignement_niveau}) * public * {cost}"
                 return ne.evaluate(
                     str(expression),
                     local_dict={"niveau": niveau, "public": public},
@@ -204,15 +197,15 @@ def add_ceq_education_unit_cost(country_tax_benefit_system, unit_cost_by_categor
             return func
 
         cost = unit_cost_by_category
-        definitions_by_name = dict(
-            definition_period=YEAR,
-            entity=entities_by_name["person"],
-            formula=unit_cost_function_creator(
+        definitions_by_name = {
+            "definition_period": YEAR,
+            "entity": entities_by_name["person"],
+            "formula": unit_cost_function_creator(
                 cost[variable_name], enseignement_niveau
             ),
-            label=variable_name,
-            value_type=float,
-        )
+            "label": variable_name,
+            "value_type": float,
+        }
         country_tax_benefit_system.add_variable(
             type(variable_name + "_person", (Variable,), definitions_by_name)
         )
@@ -230,11 +223,11 @@ def add_ceq_education_unit_cost(country_tax_benefit_system, unit_cost_by_categor
             type(
                 variable_name,
                 (Variable,),
-                dict(
-                    formula=household_education_formula_creator(
+                {
+                    "formula": household_education_formula_creator(
                         variable_name + "_person"
                     )
-                ),
+                },
             )
         )
 
@@ -256,12 +249,12 @@ def get_all_neutralized_variables(survey_scenario, period, variables):
         variables=variables,
         period=period,
     )
-    by_design_neutralized_variables_by_entity = dict()
-    de_facto_neutralized_variables_by_entity = dict()
+    by_design_neutralized_variables_by_entity = {}
+    de_facto_neutralized_variables_by_entity = {}
 
     for entity, df in df_by_entity.items():
-        by_design_neutralized_variables = list()
-        de_facto_neutralized_variables = list()
+        by_design_neutralized_variables = []
+        de_facto_neutralized_variables = []
         for column in df:
             variable = survey_scenario.tax_benefit_system.variables.get(column)
             if variable is None:

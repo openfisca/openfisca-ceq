@@ -83,7 +83,7 @@ target-version = "py311"
 # E501: pas de limite de longueur de ligne stricte (on utilise 88 par défaut mais on ignore E501)
 # F403/405: imports avec * (on ignore)
 # W503/504: break lines before binary operators (géré par le formatter)
-select = ["E4", "E7", "E9", "F"]  # défauts ruff <0.17, figés (0.17 élargit les défauts)
+select = ["E4", "E7", "E9", "F", "UP", "C4", "B", "I", "SIM", "RUF", "LOG"]
 ignore = [
     "E251",  # function(x = 1) vs function(x=1) - préférence flake8
     "F403",  # star imports
