@@ -20,13 +20,13 @@ aucune PR ouverte. Les plans réalisés sont archivés dans `documentation/archi
       (points encore ouverts ; texte intégral : `git show 890d0f5:TODO`).
 - [x] **Versions Python** : CI sur 3.11/3.12/3.13 ; plancher 3.11 aligné sur openfisca-core.
 - [ ] **Alerte Dependabot #164 (critique)** : `tables` 3.10.2 (PyTables, RCE via attributs
-      HDF5 dépicklisés), tiré par `openfisca-survey-manager`. Pas de version corrigée à ce
-      jour ; suivre l'avis et relocker dès qu'un correctif sort (ou rendre `tables` optionnel
+      HDF5 dépicklisés, GHSA-3r7g-mq96-7hhc), tiré par `openfisca-survey-manager`. Pas de
+      version corrigée à ce jour (plage vulnérable ≤ 3.11.1, revérifiée) ; suivre l'avis et relocker dès qu'un correctif sort (ou rendre `tables` optionnel
       côté survey-manager).
 - [x] **Fin de Python 3.11** : décidé — on suit openfisca-core (`requires-python >=3.11`),
       donc 3.11 reste le plancher.
-- [ ] **Python 3.14** : openfisca-core déclare 3.11–3.15 ; ajouter 3.14 à la matrice CI
-      et aux classifiers quand les dépendances (`tables`, survey-manager) le permettent.
+- [x] **Python 3.14** : ajouté à la matrice CI et aux classifiers (`tables` 3.11.1 publie des
+      roues cp314 ; survey-manager 6.7.1 accepte `tables<4`). Tests YAML verts en local sur 3.14.
 - [x] **Règles ruff élargies** : `select` = E4, E7, E9, F, UP, C4, B, I, SIM, RUF, LOG ;
       corrections auto + manuelles (B006/B008 → `None`, logger de module, `raise … from None`,
       `NamedTemporaryFile` en contexte) ; `ruff format --check` en CI (job Lint) et dans
