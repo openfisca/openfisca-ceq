@@ -13,10 +13,10 @@ from openfisca_ceq.tools.tax_benefit_system_ceq_completion import add_ceq_framew
 tbs = CountryTaxBenefitSystem()
 add_ceq_framework(
     tbs,
-    harmonized_income_mapping=...,   # {nom_harmonisé: variable_pays}
-    custom_variables=...,            # itérable de Variable (update_variable)
-    extra_variables=...,             # variables d'enquête de l'étude (add/replace)
-    education_unit_cost=...,         # {catégorie: coût} -> variables de coût unitaire
+    harmonized_income_mapping=...,  # {nom_harmonisé: variable_pays}
+    custom_variables=...,  # itérable de Variable (update_variable)
+    extra_variables=...,  # variables d'enquête de l'étude (add/replace)
+    education_unit_cost=...,  # {catégorie: coût} -> variables de coût unitaire
 )
 ```
 
