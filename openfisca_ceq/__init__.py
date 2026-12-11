@@ -1,13 +1,13 @@
 import glob
-from inspect import isclass
-from os import path
 import importlib.util
 import logging
+from inspect import isclass
+from os import path
 
-from openfisca_core.variables import Variable
 from openfisca_core.taxbenefitsystems import TaxBenefitSystem
-from . import entities
+from openfisca_core.variables import Variable
 
+from . import entities
 
 log = logging.getLogger(__name__)
 
@@ -31,9 +31,7 @@ def add_variables_from_file(
         #  As Python remembers loaded modules by name, in order to prevent collisions, we need to make sure that:
         #  - Files with the same name, but located in different directories, have a different module names. Hence the file path hash in the module name.
         #  - The same file, loaded by different tax and benefit systems, has distinct module names. Hence the `id(self)` in the module name.
-        module_name = "{}_{}_{}".format(
-            id(self), hash(path.abspath(file_path)), file_name
-        )
+        module_name = f"{id(self)}_{hash(path.abspath(file_path))}_{file_name}"
 
         module_directory = path.dirname(file_path)
         try:
@@ -43,7 +41,7 @@ def add_variables_from_file(
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
         except NameError as e:
-            logging.error(
+            log.error(
                 str(e)
                 + ": if this code used to work, this error might be due to a major change in OpenFisca-Core. Checkout the changelog to learn more: <https://github.com/openfisca/openfisca-core/blob/master/CHANGELOG.md>"
             )
@@ -76,7 +74,7 @@ def add_variables_from_file(
                 else:
                     self.add_variable(pot_variable)
     except Exception:
-        log.error('Unable to load OpenFisca variables from file "{}"'.format(file_path))
+        log.error(f'Unable to load OpenFisca variables from file "{file_path}"')
         raise
 
 
@@ -108,7 +106,7 @@ def list_variables_from_file(self, file_path):
     #  As Python remembers loaded modules by name, in order to prevent collisions, we need to make sure that:
     #  - Files with the same name, but located in different directories, have a different module names. Hence the file path hash in the module name.
     #  - The same file, loaded by different tax and benefit systems, has distinct module names. Hence the `id(self)` in the module name.
-    module_name = "{}_{}_{}".format(id(self), hash(path.abspath(file_path)), file_name)
+    module_name = f"{id(self)}_{hash(path.abspath(file_path))}_{file_name}"
 
     module_directory = path.dirname(file_path)
     try:
@@ -118,12 +116,12 @@ def list_variables_from_file(self, file_path):
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     except NameError as e:
-        logging.error(
+        log.error(
             str(e)
             + ": if this code used to work, this error might be due to a major change in OpenFisca-Core. Checkout the changelog to learn more: <https://github.com/openfisca/openfisca-core/blob/master/CHANGELOG.md>"
         )
         raise
-    verified_variables = list()
+    verified_variables = []
     potential_variables = [
         getattr(module, item) for item in dir(module) if not item.startswith("__")
     ]
@@ -139,8 +137,10 @@ def list_variables_from_file(self, file_path):
     return verified_variables
 
 
-def list_variables_from_directory(self, directory=path.join(COUNTRY_DIR, "variables")):
-    variables = list()
+def list_variables_from_directory(self, directory=None):
+    if directory is None:
+        directory = path.join(COUNTRY_DIR, "variables")
+    variables = []
     py_files = glob.glob(path.join(directory, "*.py"))
     for py_file in py_files:
         variables += list_variables_from_file(self, file_path=py_file)
@@ -155,7 +155,7 @@ TaxBenefitSystem.add_variables_from_file = add_variables_from_file
 class CountryTaxBenefitSystem(TaxBenefitSystem):
     def __init__(self):
         # We initialize our tax and benefit system with the general constructor
-        super(CountryTaxBenefitSystem, self).__init__(entities.entities)
+        super().__init__(entities.entities)
 
         # We add to our tax and benefit system all the variables
         self.add_variables_from_directory(path.join(COUNTRY_DIR, "variables"))
@@ -164,16 +164,16 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         # We add to our tax and benefit system all the legislation parameters defined in the  parameters files
         # param_path = path.join(COUNTRY_DIR, 'parameters')
         # self.load_parameters(param_path)
-        from openfisca_core.parameters import load_parameter_file
-        import tempfile
         import os
+        import tempfile
+
+        from openfisca_core.parameters import load_parameter_file
 
         if self.parameters is None:
             # Create empty parameters from empty YAML to avoid NoneType errors
-            temp_file = tempfile.NamedTemporaryFile(
+            with tempfile.NamedTemporaryFile(
                 mode="w", suffix=".yaml", delete=False
-            )
-            temp_file.write("{}")
-            temp_file.close()
+            ) as temp_file:
+                temp_file.write("{}")
             self.parameters = load_parameter_file(temp_file.name)
             os.unlink(temp_file.name)

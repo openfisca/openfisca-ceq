@@ -1,8 +1,8 @@
 import logging
 
 from openfisca_ceq.tools.indirect_taxation.consumption_items_nomenclature import (
-    build_tax_rate_by_code_coicop,
     build_label_by_code_coicop,
+    build_tax_rate_by_code_coicop,
 )
 from openfisca_ceq.tools.indirect_taxation.variables_generator import (
     generate_ad_valorem_tax_variables,
@@ -12,7 +12,6 @@ from openfisca_ceq.tools.indirect_taxation.variables_generator import (
     generate_tariff_base_variables,
     generate_tariff_variables,
 )
-
 
 log = logging.getLogger(__name__)
 
