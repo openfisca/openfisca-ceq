@@ -129,6 +129,21 @@ def test_deciles_are_per_capita(tax_benefit_system):
     assert deciles[-1] < deciles[0]
 
 
+def test_decile_survey_income_is_deprecated_alias(tax_benefit_system):
+    incomes = [700, 100, 1000, 300, 200, 900, 500, 400, 800, 600]
+    simulation = build_simulation(
+        tax_benefit_system,
+        [{"market_income_plus_pensions": income} for income in incomes],
+    )
+    with pytest.warns(DeprecationWarning, match="removed in 3.0"):
+        alias = simulation.calculate("decile_survey_income_per_capita", PERIOD)
+    target = simulation.calculate(
+        "decile_market_income_plus_pensions_per_capita", PERIOD
+    )
+    np.testing.assert_array_equal(alias, target)
+    np.testing.assert_array_equal(alias, np.argsort(np.argsort(incomes)) + 1)
+
+
 # Coûts unitaires d'éducation
 
 

@@ -15,12 +15,17 @@ aucune PR ouverte. Les plans réalisés sont archivés dans `documentation/archi
       (déciles : rang, pondération, par tête, < 10 ménages ; coûts unitaires d'éducation).
       Au passage, correction du `ValueError` des déciles quand il y a moins de ménages que
       de déciles (2.0.2).
-- [ ] **`decile_survey_income_per_capita`** calcule en fait sur `market_income_plus_pensions`
-      (la variable `survey_income` est partie dans afrique-ouest à la scission). À
-      renommer/retirer — vérifier d'abord les usages dans les paquets pays.
-- [ ] **Déciles : dépendances non déclarées** : `household_weight` et
-      `number_of_people_per_household` ne sont pas définies par le cœur (fournies par les
-      pays) ; le documenter dans `docs/usage.md` ou fournir un défaut.
+- [x] **`decile_survey_income_per_capita`** calculait en fait sur `market_income_plus_pensions`
+      (la variable `survey_income` est partie dans afrique-ouest à la scission). Gardé comme
+      alias déprécié (`DeprecationWarning`) de `decile_market_income_plus_pensions_per_capita`
+      en 2.1.0, car utilisé par 4 notebooks d'afrique-ouest ; retrait prévu en 3.0.
+- [ ] **afrique-ouest : migrer les notebooks** (senegal, mali, cote_d_ivoire, example) de
+      `decile_survey_income_per_capita` vers `decile_market_income_plus_pensions_per_capita`
+      avant la 3.0 (et mettre à jour `ceq-tunisie/docs/reference/variables.md`).
+- [x] **Déciles : dépendances non déclarées** : `household_weight` et
+      `number_of_people_per_household` (fournies par les pays) documentées dans
+      `docs/usage.md` et dans la `documentation` des déciles (2.1.0) ; pas de défaut dans
+      le cœur (conflit avec les variables des pays).
 - [x] **Import déprécié** `openfisca_survey_manager.statshelpers` → `…policy.statshelpers`
       (vérifier la version minimale de survey-manager qui l'expose).
 - [x] **Homepage** : GitHub et pyproject pointent vers https://openfisca.github.io/openfisca-ceq/
