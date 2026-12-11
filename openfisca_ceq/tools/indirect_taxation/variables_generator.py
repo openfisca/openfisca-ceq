@@ -1,4 +1,3 @@
-import itertools
 import logging
 
 from openfisca_core.model_api import YEAR, Variable
@@ -84,23 +83,10 @@ def generate_depenses_ht_postes_variables(
     for tax_rate in reference_rates:
         functions_by_name = {}
 
-        time_varying_rates = "start" in tax_rate_by_code_coicop.columns
-        if time_varying_rates:
-            start_years = reference_rates.start.fillna(GLOBAL_YEAR_START).unique()
-            stop_years = reference_rates.start.fillna(
-                GLOBAL_YEAR_STOP
-            ).unique()  # last year
-            years_range = sorted(set(start_years + stop_years))
-            year_stop_by_year_start = dict(itertools.pairwise(years_range))
-        else:
-            year_stop_by_year_start = {GLOBAL_YEAR_START: GLOBAL_YEAR_STOP}
+        year_stop_by_year_start = {GLOBAL_YEAR_START: GLOBAL_YEAR_STOP}
 
         for year_start, year_stop in year_stop_by_year_start.items():
             filter_expression = f"({tax_name} == @tax_rate)"
-            if time_varying_rates:
-                filter_expression += (
-                    "and (start <= @year_start) and (stop >= @year_stop)"
-                )
             postes_coicop = sorted(
                 tax_rate_by_code_coicop.query(filter_expression)["code_coicop"].astype(
                     str
@@ -432,25 +418,12 @@ def generate_fiscal_base_variables(
     if null_rates is None:
         null_rates = []
     reference_rates = sorted(tax_rate_by_code_coicop[tax_name].unique())
-    time_varying_rates = "start" in tax_rate_by_code_coicop.columns
     for tax_rate in reference_rates:
         functions_by_name = {}
-        if time_varying_rates:
-            start_years = reference_rates.start.fillna(GLOBAL_YEAR_START).unique()
-            stop_years = reference_rates.start.fillna(
-                GLOBAL_YEAR_STOP
-            ).unique()  # last year
-            years_range = sorted(set(start_years + stop_years))
-            year_stop_by_year_start = dict(itertools.pairwise(years_range))
-        else:
-            year_stop_by_year_start = {GLOBAL_YEAR_START: GLOBAL_YEAR_STOP}
+        year_stop_by_year_start = {GLOBAL_YEAR_START: GLOBAL_YEAR_STOP}
 
         for year_start, year_stop in year_stop_by_year_start.items():
             filter_expression = f"({tax_name} == @tax_rate)"
-            if time_varying_rates:
-                filter_expression += (
-                    "and (start <= @yyear_start) and (stop >= @yyear_stop)"
-                )
             postes_coicop = sorted(
                 tax_rate_by_code_coicop.query(filter_expression)["code_coicop"].astype(
                     str
@@ -489,25 +462,12 @@ def generate_tariff_base_variables(
     if null_rates is None:
         null_rates = []
     reference_rates = sorted(tax_rate_by_code_coicop[tariff_name].unique())
-    time_varying_rates = "start" in tax_rate_by_code_coicop.columns
     for tariff_rate in reference_rates:
         functions_by_name = {}
-        if time_varying_rates:
-            start_years = reference_rates.start.fillna(GLOBAL_YEAR_START).unique()
-            stop_years = reference_rates.start.fillna(
-                GLOBAL_YEAR_STOP
-            ).unique()  # last year
-            years_range = sorted(set(start_years + stop_years))
-            year_stop_by_year_start = dict(itertools.pairwise(years_range))
-        else:
-            year_stop_by_year_start = {GLOBAL_YEAR_START: GLOBAL_YEAR_STOP}
+        year_stop_by_year_start = {GLOBAL_YEAR_START: GLOBAL_YEAR_STOP}
 
         for year_start, year_stop in year_stop_by_year_start.items():
             filter_expression = f"({tariff_name} == @tariff_rate)"
-            if time_varying_rates:
-                filter_expression += (
-                    "and (start <= @yyear_start) and (stop >= @yyear_stop)"
-                )
             postes_coicop = sorted(
                 tax_rate_by_code_coicop.query(filter_expression)["code_coicop"].astype(
                     str

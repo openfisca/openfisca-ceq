@@ -32,9 +32,11 @@ aucune PR ouverte. Les plans réalisés sont archivés dans `documentation/archi
       `NamedTemporaryFile` en contexte) ; `ruff format --check` en CI (job Lint) et dans
       `make check-style`. Au passage : `year_stop_by_year_start` (branche `start`/`stop` de
       `variables_generator.py`) était un `zip` appelé avec `.items()` → `dict(pairwise(...))`.
-- [ ] **Branche taux variables dans le temps** (`variables_generator.py`, colonnes
-      `start`/`stop`) : non testée et douteuse (`reference_rates.start` sur une liste,
-      `start_years + stop_years` additionne des tableaux numpy). À tester ou retirer.
+- [x] **Branche taux variables dans le temps** (`variables_generator.py`, colonnes
+      `start`/`stop`) : retirée (3 copies). Code mort : `build_label_by_code_coicop` ne garde
+      que `tva`/`droits_douane`/`part_importation`, les classeurs CI/Mali/Sénégal n'ont pas de
+      `start`/`stop`, ceq-tunisie n'importe que `CountryTaxBenefitSystem`. Variables générées
+      identiques avant/après pour les 3 pays. À réécrire proprement si un pays en a besoin.
 
 ## Écosystème (autres dépôts — à coordonner)
 
