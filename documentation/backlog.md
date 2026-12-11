@@ -21,7 +21,7 @@ aucune PR ouverte. Les plans réalisés sont archivés dans `documentation/archi
 - [ ] **Déciles : dépendances non déclarées** : `household_weight` et
       `number_of_people_per_household` ne sont pas définies par le cœur (fournies par les
       pays) ; le documenter dans `docs/usage.md` ou fournir un défaut.
-- [ ] **Import déprécié** `openfisca_survey_manager.statshelpers` → `…policy.statshelpers`
+- [x] **Import déprécié** `openfisca_survey_manager.statshelpers` → `…policy.statshelpers`
       (vérifier la version minimale de survey-manager qui l'expose).
 - [x] **Homepage** : GitHub et pyproject pointent vers https://openfisca.github.io/openfisca-ceq/
 - [x] **Checks CI requis** : la protection de `master` exige `Lint`, `Test (Python 3.11 à
