@@ -8,14 +8,24 @@ aucune PR ouverte. Les plans réalisés sont archivés dans `documentation/archi
 
 ## Cœur (ce dépôt)
 
-- [ ] **Doc `gross_income`** : divergence handbook CEQ vs implémentation Banque mondiale Tunisie
-      (scénario PDI dégénéré, pens=0) — issue #80.
-- [ ] **Compléter les tests du cœur** : déciles `decile_*_per_capita` (statistiques
-      multi-ménages) et valorisation des coûts unitaires d'éducation
-      (`add_ceq_education_unit_cost`) non couverts.
+- [x] **Doc `gross_income`** : divergence handbook CEQ vs implémentation Banque mondiale Tunisie
+      (scénario PDI dégénéré, pens=0) documentée dans `docs/concepts.md` et dans
+      `gross_income.documentation` — issue #80 (fermée par la PR).
+- [x] **Compléter les tests du cœur** : `openfisca_ceq/tests/test_statistics_and_education.py`
+      (déciles : rang, pondération, par tête, < 10 ménages ; coûts unitaires d'éducation).
+      Au passage, correction du `ValueError` des déciles quand il y a moins de ménages que
+      de déciles (2.0.2).
+- [ ] **`decile_survey_income_per_capita`** calcule en fait sur `market_income_plus_pensions`
+      (la variable `survey_income` est partie dans afrique-ouest à la scission). À
+      renommer/retirer — vérifier d'abord les usages dans les paquets pays.
+- [ ] **Déciles : dépendances non déclarées** : `household_weight` et
+      `number_of_people_per_household` ne sont pas définies par le cœur (fournies par les
+      pays) ; le documenter dans `docs/usage.md` ou fournir un défaut.
+- [ ] **Import déprécié** `openfisca_survey_manager.statshelpers` → `…policy.statshelpers`
+      (vérifier la version minimale de survey-manager qui l'expose).
 - [x] **Homepage** : GitHub et pyproject pointent vers https://openfisca.github.io/openfisca-ceq/
-- [x] **Checks CI requis** : la protection de `master` exige `Lint`, `Test (Python 3.11)`,
-      `Test (Python 3.12)`, `Build` (strict). À mettre à jour si la matrice Python change.
+- [x] **Checks CI requis** : la protection de `master` exige `Lint`, `Test (Python 3.11 à
+      3.14)`, `Build` (strict). À mettre à jour si la matrice Python change.
 - [x] **Ancien TODO (2020)** → repris dans openfisca/openfisca-ceq-afrique-ouest#3
       (points encore ouverts ; texte intégral : `git show 890d0f5:TODO`).
 - [x] **Versions Python** : CI sur 3.11/3.12/3.13 ; plancher 3.11 aligné sur openfisca-core.
