@@ -1,5 +1,7 @@
 # Plan de documentation MkDocs — écosystème CEQ / OpenFisca
 
+> Statut : RÉALISÉ pour le cœur (PR #96) et afrique-ouest (PR #1) ; reste ceq-tunisie (voir backlog). Archivé.
+>
 > Établi lors de la scission cœur / études (openfisca-ceq 2.0). Chapeaute tous les
 > dépôts de l'écosystème CEQ. Suivi dans les backlogs respectifs.
 

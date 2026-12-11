@@ -1,7 +1,7 @@
 # Plan de scission : core openfisca-ceq vs études pays
 
 > Établi le 26/11/2026 lors du branchement d'openfisca-ceq dans ceq-tunisie.
-> Statut : PLAN — aucune exécution engagée. Suivi dans `documentation/backlog.md`.
+> Statut : RÉALISÉ (2.0.0, PR #95). Archivé ; suites dans `documentation/backlog.md`.
 
 ## Constat
 
