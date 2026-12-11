@@ -25,6 +25,10 @@ aucune PR ouverte. Les plans réalisés sont archivés dans `documentation/archi
       côté survey-manager).
 - [ ] **Fin de Python 3.11** : à décider (CI 3.11/3.12/3.13 ; checks requis à ajuster).
 - [ ] **pre-commit** : `ruff-pre-commit` figé en v0.8.4 ; aligner sur la version verrouillée.
+- [ ] **Règles ruff élargies** : ruff 0.17 active par défaut UP, C4, B, I, SIM, RUF, LOG
+      (123 constats sur `openfisca_ceq`, dont 65 corrigibles auto). On a figé
+      `select = ["E4", "E7", "E9", "F"]` ; adopter les nouvelles règles délibérément
+      (PR dédiée `ruff check --fix` + revue de B006/B008), et `ruff format` (3 fichiers).
 
 ## Écosystème (autres dépôts — à coordonner)
 
