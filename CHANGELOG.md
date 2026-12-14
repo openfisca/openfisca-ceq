@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0 - OpenFisca-Policy remplace OpenFisca-Survey-Manager
+
+* **Breaking (dépendances)** : `OpenFisca-Survey-Manager >=6.7,<7` devient `OpenFisca-Policy >=7.0,<8`
+  (qui apporte OpenFisca-Data-Manager). Imports réécrits par `migrate-imports` :
+  `openfisca_survey_manager.policy.statshelpers` → `openfisca_policy.statshelpers`,
+  `openfisca_survey_manager.coicop` → `openfisca_policy.coicop`. Aucune API d'openfisca-ceq ne change.
+* Les dépôts pays qui importent encore `openfisca_survey_manager` doivent le déclarer eux-mêmes ou migrer.
+
 ## 2.2.0 - Statistiques sur tableaux
 
 * Nouveau module `openfisca_ceq.tools.statistics` : fonctions pures sur tableaux, sans
