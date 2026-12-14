@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "OpenFisca-CEQ"
-version = "2.2.0"
+version = "3.0.0"
 description = "OpenFisca tax and benefit system for CEQ"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -24,7 +24,7 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-    "OpenFisca-Survey-Manager >=6.7.0,<7.0",
+    "OpenFisca-Policy >=7.0.0,<8.0",  # 3.0 : remplace OpenFisca-Survey-Manager (scission en Data-Manager + Policy)
     "OpenFisca-Core >=44.0.0,<47.0",
     "importlib-metadata",
     "python-slugify",
@@ -46,6 +46,15 @@ docs = [
     "mkdocs-material >=9.5",
     "mkdocstrings[python] >=0.24",
 ]
+
+[tool.uv]
+# Data-Manager n'arrive que par OpenFisca-Policy : sans contrainte, uv ignorerait sa source git.
+constraint-dependencies = ["openfisca-data-manager>=7.0.0,<8"]
+
+[tool.uv.sources]
+# Tant que Data-Manager et Policy ne sont pas sur PyPI (utilisé par uv seulement, absent des métadonnées publiées).
+openfisca-policy = { git = "https://github.com/openfisca/openfisca-policy.git", branch = "main" }
+openfisca-data-manager = { git = "https://github.com/openfisca/openfisca-data-manager.git", branch = "main" }
 
 [project.urls]
 Homepage = "https://openfisca.github.io/openfisca-ceq/"

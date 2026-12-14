@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 import pandas as pd
-from openfisca_survey_manager.coicop import build_raw_coicop_nomenclature
+from openfisca_policy.coicop import build_raw_coicop_nomenclature
 
 # Get config directory using XDG Base Directory specification
 # Fallback to ~/.config if XDG_CONFIG_HOME is not set

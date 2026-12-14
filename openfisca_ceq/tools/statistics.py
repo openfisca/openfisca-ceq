@@ -12,7 +12,7 @@ dans les dépôts pays :
 - ``ceq_tunisie.survey_scenario.compute_ceq_statistics`` : ``weighted_gini``,
   moyenne par tête, taux de pauvreté, moyennes et parts de population par décile ;
 - ``openfisca_ceq_afrique_ouest.results.inequality`` : Gini, parts du bas et du haut
-  (``openfisca_survey_manager.policy.statshelpers``), incidence et parts de
+  (``openfisca_policy.statshelpers``), incidence et parts de
   concentration (sommes pondérées par groupe, comme ``compute_pivot_table``) ;
 - la formule des variables ``decile_*_per_capita`` (``mark_weighted_percentiles``,
   ``method=2``).
@@ -31,15 +31,9 @@ from collections.abc import Mapping
 
 import numpy as np
 import pandas as pd
-from openfisca_survey_manager.policy.statshelpers import (
-    bottom_share as _bottom_share,
-)
-from openfisca_survey_manager.policy.statshelpers import (
-    mark_weighted_percentiles,
-)
-from openfisca_survey_manager.policy.statshelpers import (
-    top_share as _top_share,
-)
+from openfisca_policy.statshelpers import bottom_share as _bottom_share
+from openfisca_policy.statshelpers import mark_weighted_percentiles
+from openfisca_policy.statshelpers import top_share as _top_share
 
 __all__ = [
     "bottom_share",
@@ -105,7 +99,7 @@ def gini(values, weights=None) -> float:
     """Gini pondéré (aire de Lorenz par trapèzes) ; ``nan`` si le total est nul.
 
     Identique, au bruit d'arrondi près, à ``weighted_gini`` de ``ceq_tunisie`` et à
-    ``gini`` (formule *fastgini*) de ``openfisca_survey_manager``.
+    ``gini`` (formule *fastgini*) d'``openfisca_policy``.
 
     >>> gini([1.0, 1.0, 1.0])
     0.0

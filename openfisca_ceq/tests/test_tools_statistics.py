@@ -1,6 +1,6 @@
 """Garde-fous de ``openfisca_ceq.tools.statistics`` : égalité aux calculs actuels.
 
-Les références sont soit appelées directement (``openfisca_survey_manager``), soit des
+Les références sont soit appelées directement (``openfisca_policy``), soit des
 copies gelées du code des dépôts pays (on ne peut pas dépendre d'eux ici) :
 
 - ``ref_weighted_gini`` et ``ref_deciles_tunisie`` : copie de
@@ -20,7 +20,7 @@ ménages vides.
 import numpy as np
 import pandas as pd
 import pytest
-from openfisca_survey_manager.policy import statshelpers
+from openfisca_policy import statshelpers
 
 from openfisca_ceq.tools import statistics as st
 
