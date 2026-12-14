@@ -47,15 +47,6 @@ docs = [
     "mkdocstrings[python] >=0.24",
 ]
 
-[tool.uv]
-# Data-Manager n'arrive que par OpenFisca-Policy : sans contrainte, uv ignorerait sa source git.
-constraint-dependencies = ["openfisca-data-manager>=7.0.0,<8"]
-
-[tool.uv.sources]
-# Tant que Data-Manager et Policy ne sont pas sur PyPI (utilisé par uv seulement, absent des métadonnées publiées).
-openfisca-policy = { git = "https://github.com/openfisca/openfisca-policy.git", branch = "main" }
-openfisca-data-manager = { git = "https://github.com/openfisca/openfisca-data-manager.git", branch = "main" }
-
 [project.urls]
 Homepage = "https://openfisca.github.io/openfisca-ceq/"
 Documentation = "https://openfisca.github.io/openfisca-ceq/"
