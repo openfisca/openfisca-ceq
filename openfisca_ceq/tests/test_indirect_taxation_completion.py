@@ -5,11 +5,14 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-# Le module lit à l'import la configuration des nomenclatures (données non publiques).
-completion = pytest.importorskip(
-    "openfisca_ceq.tools.indirect_taxation.tax_benefit_system_indirect_taxation_completion",
-    exc_type=AssertionError,
-)
+# Le module lit à l'import la configuration des nomenclatures (données non publiques) : sans elle, il échoue
+# (section [ceq] absente, dossier introuvable) et le test est ignoré.
+try:
+    from openfisca_ceq.tools.indirect_taxation import (
+        tax_benefit_system_indirect_taxation_completion as completion,
+    )
+except Exception as error:
+    pytest.skip(f"nomenclatures non configurées : {error}", allow_module_level=True)
 
 
 def test_liste_des_taxes_inchangee(monkeypatch):
