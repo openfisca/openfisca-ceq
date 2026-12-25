@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.1 - Liste des impôts indirects sans effet de bord
+
+* `add_coicop_item_to_tax_benefit_system` travaille sur une copie de `indirect_tax_by_country[country]` :
+  l'ajout de `part_importation` ne modifie plus la liste du module à chaque appel, et `fillna` est défini
+  même sans droits de douane (signalé dans openfisca/openfisca-ceq-afrique-ouest#3, point 9).
+
 ## 3.0.0 - OpenFisca-Policy remplace OpenFisca-Survey-Manager
 
 * **Breaking (dépendances)** : `OpenFisca-Survey-Manager >=6.7,<7` devient `OpenFisca-Policy >=7.0,<8`
