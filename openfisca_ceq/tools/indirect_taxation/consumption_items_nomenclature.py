@@ -1,20 +1,14 @@
 import configparser
 import logging
 import os
-from pathlib import Path
 
 import pandas as pd
 from openfisca_policy.coicop import build_raw_coicop_nomenclature
 
-# Get config directory using XDG Base Directory specification
-# Fallback to ~/.config if XDG_CONFIG_HOME is not set
-xdg_config_home = os.environ.get("XDG_CONFIG_HOME")
-if xdg_config_home:
-    config_files_directory = os.path.join(xdg_config_home, "openfisca-survey-manager")
-else:
-    config_files_directory = os.path.join(
-        Path.home(), ".config", "openfisca-survey-manager"
-    )
+from openfisca_ceq.tools.config_directory import config_directory
+
+# Configuration directory: openfisca-data-manager 7.8 order (legacy openfisca-survey-manager as fallback)
+config_files_directory = str(config_directory())
 
 
 log = logging.getLogger(__name__)
