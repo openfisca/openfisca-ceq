@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.2 - Dossier de configuration d'OpenFisca-Data-Manager 7.8
+
+* `consumption_items_nomenclature` lit `raw_data.ini` dans le dossier de configuration selon l'ordre
+  d'OpenFisca-Data-Manager 7.8 : `$OPENFISCA_DATA_MANAGER_CONFIG_DIR`, puis
+  `$XDG_CONFIG_HOME/openfisca-data-manager`, puis l'ancien `openfisca-survey-manager` en repli (avec un
+  `DeprecationWarning`). Nouveau module `openfisca_ceq.tools.config_directory`.
+
 ## 3.0.1 - Liste des impôts indirects sans effet de bord
 
 * `add_coicop_item_to_tax_benefit_system` travaille sur une copie de `indirect_tax_by_country[country]` :
