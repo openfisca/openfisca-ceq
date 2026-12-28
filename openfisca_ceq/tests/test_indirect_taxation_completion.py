@@ -40,6 +40,7 @@ def test_liste_des_taxes_inchangee(monkeypatch):
         "generate_tariff_base_variables",
         "generate_ad_valorem_tax_variables",
         "generate_tariff_variables",
+        "generate_excise_variables",
     ]:
         monkeypatch.setattr(completion, name, lambda *args, **kwargs: None)
 
@@ -55,7 +56,29 @@ def test_liste_des_taxes_inchangee(monkeypatch):
         appels[0]
         == appels[1]
         == (
-            ["tva", "droits_douane", "part_importation"],
-            {"part_importation": 0},
+            ["tva", "droits_douane", "part_importation", "iscp"],
+            {"part_importation": 0, "iscp": "exonere"},
         )
     )
+
+
+def test_correspondance_des_accises(caplog):
+    table = pd.DataFrame(
+        {
+            "code_coicop": ["02.2", "01.2_item_1", "07.2.2", "01.1.1"],
+            "taxes_specifiques": [
+                "tabac_cigarettes",
+                "cafe_et_the",
+                "transports_0.23",
+                "exonere",
+            ],
+        }
+    )
+    with caplog.at_level("WARNING"):
+        result = completion.excise_parameter_by_code_coicop("senegal", table)
+    assert result == {
+        "02.2": "droits_accises.tabacs",
+        "01.2_item_1": "droits_accises.cafe",
+    }
+    assert "transports_0.23" in caplog.text
+    assert completion.excise_parameter_by_code_coicop("inconnu", table) == {}
