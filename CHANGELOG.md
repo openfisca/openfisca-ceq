@@ -1,5 +1,41 @@
 # Changelog
 
+## 3.0.2 - Dossier de configuration d'OpenFisca-Data-Manager 7.8
+
+* `consumption_items_nomenclature` lit `raw_data.ini` dans le dossier de configuration selon l'ordre
+  d'OpenFisca-Data-Manager 7.8 : `$OPENFISCA_DATA_MANAGER_CONFIG_DIR`, puis
+  `$XDG_CONFIG_HOME/openfisca-data-manager`, puis l'ancien `openfisca-survey-manager` en repli (avec un
+  `DeprecationWarning`). Nouveau module `openfisca_ceq.tools.config_directory`.
+
+## 3.0.1 - Liste des impôts indirects sans effet de bord
+
+* `add_coicop_item_to_tax_benefit_system` travaille sur une copie de `indirect_tax_by_country[country]` :
+  l'ajout de `part_importation` ne modifie plus la liste du module à chaque appel, et `fillna` est défini
+  même sans droits de douane (signalé dans openfisca/openfisca-ceq-afrique-ouest#3, point 9).
+
+## 3.0.0 - OpenFisca-Policy remplace OpenFisca-Survey-Manager
+
+* **Breaking (dépendances)** : `OpenFisca-Survey-Manager >=6.7,<7` devient `OpenFisca-Policy >=7.0,<8`
+  (qui apporte OpenFisca-Data-Manager). Imports réécrits par `migrate-imports` :
+  `openfisca_survey_manager.policy.statshelpers` → `openfisca_policy.statshelpers`,
+  `openfisca_survey_manager.coicop` → `openfisca_policy.coicop`. Aucune API d'openfisca-ceq ne change.
+* Les dépôts pays qui importent encore `openfisca_survey_manager` doivent le déclarer eux-mêmes ou migrer.
+
+## 2.2.0 - Statistiques sur tableaux
+
+* Nouveau module `openfisca_ceq.tools.statistics` : fonctions pures sur tableaux, sans
+  scénario ni système socio-fiscal — `per_capita`, `person_weights`, `weighted_mean`,
+  `gini`, `bottom_share`, `top_share`, `headcount`, `decile_labels`, `decile_table`,
+  `incidence_by_group`, `concentration_shares`, `concentration_coefficient`,
+  `inequality_table`. Aucune n'arrondit.
+* Elles reprennent à 1e-12 en relatif les calculs des dépôts pays (`weighted_gini`, moyennes,
+  taux de pauvreté et tableau par décile de ceq-tunisie ; Gini, parts du bas et du haut,
+  incidence et parts de concentration d'openfisca-ceq-afrique-ouest, sans leurs arrondis) et la
+  formule des variables `decile_*_per_capita` : tests `openfisca_ceq/tests/test_tools_statistics.py`
+  (références gelées ou appelées dans openfisca-survey-manager). `concentration_coefficient` est
+  nouveau : testé par ses propriétés (égal au Gini classé par lui-même, nul pour un forfait par
+  tête, opposé du Gini en classement inversé).
+
 ## 2.1.0 - Déciles : alias déprécié et dépendances documentées
 
 * `decile_survey_income_per_capita` devient un alias déprécié de

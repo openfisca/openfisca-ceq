@@ -9,3 +9,7 @@ Documentation générée depuis les docstrings du cœur.
 ::: openfisca_ceq.tools.tax_benefit_system_ceq_completion.add_ceq_education_unit_cost
 
 ::: openfisca_ceq.tools.tax_benefit_system_ceq_completion.get_all_neutralized_variables
+
+## Statistiques sur tableaux
+
+::: openfisca_ceq.tools.statistics

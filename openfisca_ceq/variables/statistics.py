@@ -2,7 +2,7 @@ import warnings
 
 import numpy as np
 from openfisca_core.model_api import *
-from openfisca_survey_manager.policy.statshelpers import mark_weighted_percentiles
+from openfisca_policy.statshelpers import mark_weighted_percentiles
 
 from openfisca_ceq.entities import *
 
