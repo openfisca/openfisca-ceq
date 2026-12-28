@@ -1,4 +1,5 @@
 import logging
+from dataclasses import dataclass
 
 from openfisca_core.errors import ParameterNotFoundError
 from openfisca_core.model_api import YEAR, Variable
@@ -644,17 +645,50 @@ def excise_rate_at_instant(parameters_at_instant, parameter_path):
     return node
 
 
+@dataclass(frozen=True)
+class ExciseRate:
+    """Taux d'accise d'un poste issu d'une surcharge (voir ``excise_overrides/``).
+
+    Soit ``parameter`` (chemin sous ``prelevements_obligatoires.impots_indirects`` du
+    paquet pays), soit ``rate`` (taux littéral, sourcé dans la surcharge). Avant
+    ``date_effet`` (``AAAA-MM-JJ``), l'accise du poste vaut 0.
+    """
+
+    parameter: str | None = None
+    rate: float | None = None
+    date_effet: str | None = None
+
+    def __post_init__(self):
+        assert (self.parameter is None) != (self.rate is None), (
+            "ExciseRate : un paramètre ou un taux, pas les deux"
+        )
+
+    def __str__(self):
+        text = self.parameter if self.parameter is not None else f"taux {self.rate}"
+        return text + (f" depuis le {self.date_effet}" if self.date_effet else "")
+
+    def at_instant(self, parameters_at_instant, instant):
+        if self.date_effet is not None and str(instant) < self.date_effet:
+            return 0.0
+        if self.rate is not None:
+            return self.rate
+        return excise_rate_at_instant(parameters_at_instant, self.parameter)
+
+
 def excise_poste_function_creator(poste_coicop, parameter_path):
     """Accise d'un poste : ``depenses_ht * t / (1 + t)``.
 
     Les dépenses hors TVA (``depenses_ht_poste_*``) incluent l'accise, assise sur le
     prix hors TVA : ``depenses_ht = base * (1 + t)``, d'où l'accise ``base * t``.
+    ``parameter_path`` est un chemin de paramètre (``str``) ou un ``ExciseRate``.
     """
     variable_name = "depenses_ht_poste_" + slugify(poste_coicop, separator="_")
+    if isinstance(parameter_path, str):
+        parameter_path = ExciseRate(parameter=parameter_path)
 
     def func(entity, period_arg, parameters):
         depenses_ht = entity(variable_name, period_arg)
-        rate = excise_rate_at_instant(parameters(period_arg.start), parameter_path)
+        rate = parameter_path.at_instant(parameters(period_arg.start), period_arg.start)
         if rate is None:
             log.warning(
                 f"Accise {parameter_path} sans valeur au {period_arg.start} : "

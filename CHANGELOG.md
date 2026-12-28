@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.2.0 - Surcharges d'accise par produit (décision Q252 b)
+
+* Nouveau module `openfisca_ceq.tools.indirect_taxation.excise_overrides` : un fichier
+  `<pays>.csv` par pays (Sénégal, Mali, Côte d'Ivoire), une ligne par produit (code et libellé
+  de la nomenclature, accise, date d'effet, texte, article, source), prioritaire sur la colonne
+  d'accise de la nomenclature. Valeurs : chemin de paramètre du paquet pays, taux littéral daté,
+  `exonere` ou `lacune` (nomenclature conservée, signalée).
+* `generate_excise_variables` accepte un `ExciseRate` (paramètre ou taux littéral, date d'effet)
+  à côté d'un chemin de paramètre.
+* Ordre de lecture documenté dans `docs/indirect-taxation.md`, section « Accises ».
+
 ## 3.1.0 - Accises ad valorem par produit (décision Q220 a)
 
 * Nouveau générateur `generate_excise_variables` : pour chaque poste taxé, `droits_accises_poste_<code>`

@@ -1,0 +1,173 @@
+"""Surcharges d'accise par produit (décision Q252 b), sans données."""
+
+import logging
+
+import pandas as pd
+import pytest
+from openfisca_core.model_api import YEAR, Variable
+from openfisca_core.parameters import ParameterNode
+from openfisca_core.simulations import SimulationBuilder
+
+from openfisca_ceq import CountryTaxBenefitSystem, entities
+from openfisca_ceq.tools.indirect_taxation.excise_overrides import (
+    EXCISE_OVERRIDE_COLUMNS,
+    apply_excise_overrides,
+    excise_rate_from_override,
+    load_excise_overrides,
+)
+from openfisca_ceq.tools.indirect_taxation.variables_generator import (
+    ExciseRate,
+    generate_excise_variables,
+)
+
+PAYS = ["senegal", "mali", "cote_d_ivoire"]
+
+
+@pytest.mark.parametrize("country", PAYS)
+def test_fichiers_livres_lisibles_et_sources(country):
+    overrides = load_excise_overrides(country)
+    assert not overrides.empty
+    assert list(overrides.columns) == EXCISE_OVERRIDE_COLUMNS
+    for _, row in overrides.iterrows():
+        assert row["source"] and row["texte"] and row["article"], row["libelle"]
+        if row["accise"] == "lacune":
+            # Une lacune dit pourquoi elle reste ouverte.
+            assert row["commentaire"], row["libelle"]
+        else:
+            # Lève si le taux littéral n'a pas de date d'effet.
+            excise_rate_from_override(row)
+
+
+def test_pays_sans_fichier_table_vide(tmp_path):
+    assert load_excise_overrides("nulle_part", directory=tmp_path).empty
+
+
+def test_ligne_sans_source_refusee(tmp_path):
+    row = dict.fromkeys(EXCISE_OVERRIDE_COLUMNS, "")
+    row.update(
+        code_coicop="01.2", libelle="The", accise="0.05", date_effet="2013-01-01"
+    )
+    pd.DataFrame([row]).to_csv(tmp_path / "pays.csv", index=False)
+    with pytest.raises(AssertionError, match="sans source"):
+        load_excise_overrides("pays", directory=tmp_path)
+
+
+def nomenclature():
+    return pd.DataFrame(
+        {
+            # codes tels que lus par build_label_by_code_coicop : zéros de tête retirés
+            "code_coicop": ["1.1.9_item_1", "1.1.9_item_2", "1.2", "2.2", "2.1"],
+            "label_variable": ["Bouillon", "Sel", "The", "Tabac", "Biere"],
+        }
+    )
+
+
+def overrides(*rows):
+    table = []
+    for code, libelle, accise, date_effet in rows:
+        row = dict.fromkeys(EXCISE_OVERRIDE_COLUMNS, "")
+        row.update(
+            code_coicop=code,
+            libelle=libelle,
+            accise=accise,
+            date_effet=date_effet,
+            source="test",
+        )
+        table.append(row)
+    return pd.DataFrame(table)
+
+
+def test_surcharge_prioritaire_sur_la_nomenclature(caplog):
+    from_nomenclature = {"1.2": "droits_accises.cafe", "2.2": "droits_accises.tabacs"}
+    with caplog.at_level(logging.WARNING):
+        result = apply_excise_overrides(
+            "pays",
+            nomenclature(),
+            from_nomenclature,
+            overrides(
+                # produit non marqué : ajouté, repéré par code et libellé
+                ("01.1.9", "Bouillon", "droits_accises.bouillons", ""),
+                # produit mal marqué : remplacé
+                ("01.2", "The", "droits_accises.the", ""),
+                # exonération : retiré
+                ("02.2", "Tabac", "exonere", ""),
+                # lacune : nomenclature conservée, signalée
+                ("02.1", "Biere", "lacune", ""),
+                # produit absent de la nomenclature : signalé
+                ("09.9", "Inconnu", "droits_accises.cafe", ""),
+            ),
+        )
+    assert result == {
+        "1.1.9_item_1": ExciseRate(parameter="droits_accises.bouillons"),
+        "1.2": ExciseRate(parameter="droits_accises.the"),
+    }
+    assert from_nomenclature == {
+        "1.2": "droits_accises.cafe",
+        "2.2": "droits_accises.tabacs",
+    }
+    assert "Lacune d'accise" in caplog.text
+    assert "sans produit" in caplog.text
+
+
+def test_taux_litteral_exige_une_date():
+    row = dict.fromkeys(EXCISE_OVERRIDE_COLUMNS, "")
+    row.update(libelle="The", accise="0.05")
+    with pytest.raises(AssertionError, match="sans date"):
+        excise_rate_from_override(row)
+    row["date_effet"] = "2021-07-11"
+    assert excise_rate_from_override(row) == ExciseRate(
+        rate=0.05, date_effet="2021-07-11"
+    )
+
+
+def build_system(excise_by_code):
+    system = CountryTaxBenefitSystem()
+    for code in excise_by_code:
+        system.add_variable(
+            type(
+                f"depenses_ht_poste_{code.replace('.', '_')}",
+                (Variable,),
+                {
+                    "value_type": float,
+                    "entity": entities.Household,
+                    "definition_period": YEAR,
+                    "label": code,
+                },
+            )
+        )
+    system.parameters = ParameterNode(
+        "",
+        data={
+            "prelevements_obligatoires": {
+                "impots_indirects": {
+                    "droits_accises": {"tabacs": {"values": {"2013-01-01": 0.5}}}
+                }
+            }
+        },
+    )
+    system._parameters_at_instant_cache = {}
+    generate_excise_variables(system, excise_by_code)
+    return system
+
+
+def calculate(system, period, depenses_by_code):
+    household = {"personnes_de_reference": ["p"]}
+    for code, value in depenses_by_code.items():
+        household[f"depenses_ht_poste_{code.replace('.', '_')}"] = {period: value}
+    simulation = SimulationBuilder().build_from_entities(
+        system, {"persons": {"p": {}}, "households": {"h": household}}
+    )
+    return simulation.calculate("droits_accises", period)[0]
+
+
+def test_generateur_accepte_parametre_et_taux_litteral():
+    system = build_system(
+        {
+            "02.2": ExciseRate(parameter="droits_accises.tabacs"),
+            "01.1.9": ExciseRate(rate=0.15, date_effet="2021-01-01"),
+        }
+    )
+    # 150 = 100 + 50 (50 %) ; 115 = 100 + 15 (15 %)
+    assert abs(calculate(system, "2021", {"02.2": 150, "01.1.9": 115}) - 65) < 1e-6
+    # Avant la date d'effet, le taux littéral vaut 0.
+    assert abs(calculate(system, "2020", {"02.2": 150, "01.1.9": 115}) - 50) < 1e-6

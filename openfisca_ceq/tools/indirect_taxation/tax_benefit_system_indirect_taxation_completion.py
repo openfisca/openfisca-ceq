@@ -4,6 +4,10 @@ from openfisca_ceq.tools.indirect_taxation.consumption_items_nomenclature import
     build_label_by_code_coicop,
     build_tax_rate_by_code_coicop,
 )
+from openfisca_ceq.tools.indirect_taxation.excise_overrides import (
+    apply_excise_overrides,
+    load_excise_overrides,
+)
 from openfisca_ceq.tools.indirect_taxation.variables_generator import (
     generate_ad_valorem_tax_variables,
     generate_depenses_ht_postes_variables,
@@ -148,7 +152,13 @@ def add_coicop_item_to_tax_benefit_system(tax_benefit_system, country):
     generate_tariff_variables(
         tax_benefit_system, "droits_douane", tax_rate_by_code_coicop, null_rates
     )
+    # Surcharges par produit (Q252 b) : prioritaires sur la colonne de la nomenclature.
     generate_excise_variables(
         tax_benefit_system,
-        excise_parameter_by_code_coicop(country, tax_rate_by_code_coicop),
+        apply_excise_overrides(
+            country,
+            tax_rate_by_code_coicop,
+            excise_parameter_by_code_coicop(country, tax_rate_by_code_coicop),
+            load_excise_overrides(country),
+        ),
     )

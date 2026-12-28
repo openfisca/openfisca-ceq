@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "OpenFisca-CEQ"
-version = "3.1.0"
+version = "3.2.0"
 description = "OpenFisca tax and benefit system for CEQ"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -65,6 +65,7 @@ include = ["openfisca_ceq*"]
 openfisca_ceq = [
     "variables/*.py",
     "tests/formulas/*.yaml",
+    "tools/indirect_taxation/excise_overrides/*.csv",
 ]
 
 [tool.pytest.ini_options]

@@ -28,3 +28,35 @@ indirectes, dans
     Le générateur de **comparaison multi-pays** (assets `merged*`) a quitté le cœur en
     2.0 ; il vit désormais dans
     [openfisca-ceq-afrique-ouest](https://github.com/openfisca/openfisca-ceq-afrique-ouest).
+
+## Accises
+
+`add_coicop_item_to_tax_benefit_system` crée `droits_accises_poste_<code>` pour chaque produit
+taxé et leur total `droits_accises` (accise comprise dans le prix hors TVA :
+`depenses_ht × t / (1 + t)`). Le taux de chaque produit se lit dans cet ordre, la dernière
+étape l'emportant :
+
+1. **Nomenclature** : colonne d'accise de `Produits_<CODE>.xlsx` (`excise_by_country` :
+   `taxes_specifiques` au Sénégal, `iscp` au Mali, `excise tax` en Côte d'Ivoire), dont chaque
+   catégorie renvoie à un taux du paquet pays (`prelevements_obligatoires.impots_indirects`).
+   Les catégories sans taux ad valorem sont signalées et non calculées.
+2. **Surcharges par produit** (décision Q252 b) :
+   `openfisca_ceq/tools/indirect_taxation/excise_overrides/<pays>.csv`, versionnées dans le
+   cœur. Une ligne = un produit, repéré par son code (`nouveau_code_coicop`) **et** son libellé
+   (`label`) dans la nomenclature, car les codes dédoublonnés `_item_n` dépendent de l'ordre
+   des lignes. Colonne `accise` :
+    - un chemin de paramètre du paquet pays (`droits_accises.textiles`, `iscp.bouillons`) : le
+      paramètre porte taux, dates et références ;
+    - un taux littéral (`0.15`), avec `date_effet` obligatoire (avant elle, 0) ;
+    - `exonere` : le produit n'est pas taxé, même si la nomenclature le marque ;
+    - `lacune` : taux ou champ non établi ; la nomenclature est conservée et la lacune
+      signalée à chaque construction.
+
+   Chaque ligne porte `texte`, `article` et `source` (refusée sinon) et, en `commentaire`, la
+   raison de la surcharge. Une ligne qui ne trouve pas son produit est signalée.
+3. **Date** : le taux est lu au 1er jour de la période simulée. Un taux entré en vigueur en
+   cours d'année (bouillons au Sénégal, 11/07/2021) ne s'applique qu'à partir de l'année
+   suivante ; aucun prorata n'est fait.
+
+Corriger la nomenclature elle-même reste possible ; la surcharge garde la trace du texte et
+survit à une nouvelle version du fichier Dropbox.
