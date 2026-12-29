@@ -54,9 +54,12 @@ taxé et leur total `droits_accises` (accise comprise dans le prix hors TVA :
 
    Chaque ligne porte `texte`, `article` et `source` (refusée sinon) et, en `commentaire`, la
    raison de la surcharge. Une ligne qui ne trouve pas son produit est signalée.
-3. **Date** : le taux est lu au 1er jour de la période simulée. Un taux entré en vigueur en
-   cours d'année (bouillons au Sénégal, 11/07/2021) ne s'applique qu'à partir de l'année
-   suivante ; aucun prorata n'est fait.
+3. **Date** (prorata temporis, décision Q258 a) : le taux appliqué est le taux moyen de la
+   période simulée, pondéré par jours. Les dates de changement sont celles du paramètre et la
+   `date_effet` de la surcharge ; les jours sans valeur comptent pour 0. Un taux entré en
+   vigueur en cours d'année compte au prorata : bouillons au Sénégal (15 % au 11/07/2021,
+   soit 174 jours sur 365 en 2021), boissons en Côte d'Ivoire (02/01/2018, puis nouveau taux
+   au 15/02/2018).
 
 Corriger la nomenclature elle-même reste possible ; la surcharge garde la trace du texte et
 survit à une nouvelle version du fichier Dropbox.

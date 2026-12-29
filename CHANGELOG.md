@@ -9,6 +9,10 @@
   `exonere` ou `lacune` (nomenclature conservée, signalée).
 * `generate_excise_variables` accepte un `ExciseRate` (paramètre ou taux littéral, date d'effet)
   à côté d'un chemin de paramètre.
+* Prorata temporis (décision Q258 a) : le taux d'accise d'un poste est le taux moyen de la
+  période, pondéré par jours (dates du paramètre et `date_effet` de la surcharge). Une taxe
+  entrée en vigueur en cours d'année (bouillons au Sénégal, 11/07/2021 ; boissons en Côte
+  d'Ivoire, 2018) compte au prorata au lieu de valoir 0.
 * Ordre de lecture documenté dans `docs/indirect-taxation.md`, section « Accises ».
 
 ## 3.1.0 - Accises ad valorem par produit (décision Q220 a)

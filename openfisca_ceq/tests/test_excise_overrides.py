@@ -120,7 +120,7 @@ def test_taux_litteral_exige_une_date():
     )
 
 
-def build_system(excise_by_code):
+def build_system(excise_by_code, excise_parameters=None):
     system = CountryTaxBenefitSystem()
     for code in excise_by_code:
         system.add_variable(
@@ -140,7 +140,8 @@ def build_system(excise_by_code):
         data={
             "prelevements_obligatoires": {
                 "impots_indirects": {
-                    "droits_accises": {"tabacs": {"values": {"2013-01-01": 0.5}}}
+                    "droits_accises": excise_parameters
+                    or {"tabacs": {"values": {"2013-01-01": 0.5}}}
                 }
             }
         },
@@ -171,3 +172,43 @@ def test_generateur_accepte_parametre_et_taux_litteral():
     assert abs(calculate(system, "2021", {"02.2": 150, "01.1.9": 115}) - 65) < 1e-6
     # Avant la date d'effet, le taux littéral vaut 0.
     assert abs(calculate(system, "2020", {"02.2": 150, "01.1.9": 115}) - 50) < 1e-6
+
+
+def test_prorata_taxe_entree_en_cours_d_annee():
+    """Q258 a : taux moyen pondéré par jours (bouillons du Sénégal, 15 % au 11/07/2021)."""
+    system = build_system(
+        {"01.1.9": ExciseRate(parameter="droits_accises.bouillons_alimentaires")},
+        excise_parameters={
+            "bouillons_alimentaires": {"values": {"2021-07-11": 0.15}},
+        },
+    )
+    # 174 jours d'application sur 365 en 2021.
+    rate = 0.15 * 174 / 365
+    assert (
+        abs(calculate(system, "2021", {"01.1.9": 100}) - 100 * rate / (1 + rate)) < 1e-6
+    )
+    # Année pleine ensuite, rien avant.
+    assert abs(calculate(system, "2022", {"01.1.9": 115}) - 15) < 1e-6
+    assert calculate(system, "2020", {"01.1.9": 115}) == 0
+
+
+def test_prorata_plusieurs_taux_dans_l_annee():
+    """Boissons de Côte d'Ivoire 2018 : rien le 01/01, 25 % jusqu'au 14/02, puis 17 %."""
+    system = build_system(
+        {"02.1": ExciseRate(parameter="droits_accises.bieres")},
+        excise_parameters={
+            "bieres": {"values": {"2018-01-02": 0.25, "2018-02-15": 0.17}},
+        },
+    )
+    rate = (0 * 1 + 0.25 * 44 + 0.17 * 320) / 365
+    assert (
+        abs(calculate(system, "2018", {"02.1": 100}) - 100 * rate / (1 + rate)) < 1e-6
+    )
+
+
+def test_prorata_taux_litteral_date_en_cours_d_annee():
+    system = build_system({"01.1.9": ExciseRate(rate=0.15, date_effet="2021-07-11")})
+    rate = 0.15 * 174 / 365
+    assert (
+        abs(calculate(system, "2021", {"01.1.9": 100}) - 100 * rate / (1 + rate)) < 1e-6
+    )

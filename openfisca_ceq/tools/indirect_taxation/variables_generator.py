@@ -1,6 +1,7 @@
 import logging
 from dataclasses import dataclass
 
+from openfisca_core import periods
 from openfisca_core.errors import ParameterNotFoundError
 from openfisca_core.model_api import YEAR, Variable
 from slugify import slugify
@@ -674,6 +675,58 @@ class ExciseRate:
             return self.rate
         return excise_rate_at_instant(parameters_at_instant, self.parameter)
 
+    def change_dates(self, parameters_root):
+        """Dates (``AAAA-MM-JJ``) où le taux peut changer : date d'effet et dates du paramètre."""
+        dates = {self.date_effet} if self.date_effet else set()
+        if self.parameter is None or parameters_root is None:
+            return dates
+        return dates | parameter_change_dates(parameters_root, self.parameter)
+
+    def average_over_period(self, parameters, period, parameters_root=None):
+        """Taux moyen pondéré par jours sur ``period`` (prorata temporis, Q258 a).
+
+        Un taux entré en vigueur en cours d'année ne compte que pour ses jours
+        d'application ; les jours sans valeur (avant l'entrée en vigueur) comptent
+        pour 0. Renvoie ``None`` si le taux n'a de valeur à aucun jour de la période.
+        ``parameters`` donne les paramètres à un instant ; ``parameters_root`` (nœud
+        racine des paramètres) fournit les dates de changement du paramètre.
+        """
+        start, stop = period.start.date, period.stop.date
+        boundaries = sorted(
+            {start}
+            | {
+                date
+                for date in (
+                    periods.instant(text).date
+                    for text in self.change_dates(parameters_root)
+                )
+                if start < date <= stop
+            }
+        )
+        total_days = (stop - start).days + 1
+        weighted, found = 0.0, False
+        for begin, end in zip(
+            boundaries, [*boundaries[1:], stop.add(days=1)], strict=True
+        ):
+            instant = periods.instant(begin.isoformat())
+            rate = self.at_instant(parameters(instant), instant)
+            if rate is None:
+                continue
+            found = True
+            weighted += rate * (end - begin).days
+        return weighted / total_days if found else None
+
+
+def parameter_change_dates(parameters_root, parameter_path):
+    """Dates de valeur du paramètre ``parameter_path`` (vide s'il est introuvable)."""
+    node = parameters_root.prelevements_obligatoires.impots_indirects
+    try:
+        for key in parameter_path.split("."):
+            node = node.children[key]
+    except (AttributeError, KeyError):
+        return set()
+    return {value.instant_str for value in getattr(node, "values_list", [])}
+
 
 def excise_poste_function_creator(poste_coicop, parameter_path):
     """Accise d'un poste : ``depenses_ht * t / (1 + t)``.
@@ -681,6 +734,8 @@ def excise_poste_function_creator(poste_coicop, parameter_path):
     Les dépenses hors TVA (``depenses_ht_poste_*``) incluent l'accise, assise sur le
     prix hors TVA : ``depenses_ht = base * (1 + t)``, d'où l'accise ``base * t``.
     ``parameter_path`` est un chemin de paramètre (``str``) ou un ``ExciseRate``.
+    ``t`` est le taux moyen de la période, pondéré par jours (prorata temporis,
+    décision Q258 a) : une taxe entrée en vigueur en cours d'année compte au prorata.
     """
     variable_name = "depenses_ht_poste_" + slugify(poste_coicop, separator="_")
     if isinstance(parameter_path, str):
@@ -688,10 +743,13 @@ def excise_poste_function_creator(poste_coicop, parameter_path):
 
     def func(entity, period_arg, parameters):
         depenses_ht = entity(variable_name, period_arg)
-        rate = parameter_path.at_instant(parameters(period_arg.start), period_arg.start)
+        parameters_root = entity.simulation.tax_benefit_system.parameters
+        rate = parameter_path.average_over_period(
+            parameters, period_arg, parameters_root
+        )
         if rate is None:
             log.warning(
-                f"Accise {parameter_path} sans valeur au {period_arg.start} : "
+                f"Accise {parameter_path} sans valeur en {period_arg} : "
                 f"0 pour le poste {poste_coicop}"
             )
             return depenses_ht * 0
