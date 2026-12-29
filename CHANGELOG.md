@@ -13,6 +13,8 @@
   période, pondéré par jours (dates du paramètre et `date_effet` de la surcharge). Une taxe
   entrée en vigueur en cours d'année (bouillons au Sénégal, 11/07/2021 ; boissons en Côte
   d'Ivoire, 2018) compte au prorata au lieu de valoir 0.
+* Sénégal, « Huiles vegetales » : accise nulle (`exonere`), le poste étant supposé n'être que de
+  l'huile d'arachide, exclue de l'accise de 10 % sur les autres corps gras (décision Q321 a).
 * Ordre de lecture documenté dans `docs/indirect-taxation.md`, section « Accises ».
 
 ## 3.1.0 - Accises ad valorem par produit (décision Q220 a)
