@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.3 - Numérotation unique des postes `<code>_item_<k>`
+
+* `build_label_by_code_coicop` numérote les produits une seule fois, sur toutes les lignes de la nomenclature
+  (tri stable, ordre du fichier), avant le filtre (`filter_expression`) et le retrait des lignes incomplètes.
+  Avant, données (toutes les lignes), variables (non durables) et taux (non durables à taux renseignés) étaient
+  numérotés séparément avec un tri non stable : un produit pouvait recevoir le poste, donc le taux de TVA, d'un
+  autre (openfisca/openfisca-ceq-afrique-ouest#78). Les noms de postes
+  changent pour les codes COICOP portés par plusieurs produits. Nouvelle fonction `number_consumption_items`.
+
 ## 3.0.2 - Dossier de configuration d'OpenFisca-Data-Manager 7.8
 
 * `consumption_items_nomenclature` lit `raw_data.ini` dans le dossier de configuration selon l'ordre
