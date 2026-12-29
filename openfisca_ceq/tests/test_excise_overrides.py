@@ -1,5 +1,6 @@
 """Surcharges d'accise par produit (décision Q252 b), sans données."""
 
+import configparser
 import logging
 
 import pandas as pd
@@ -14,6 +15,7 @@ from openfisca_ceq.tools.indirect_taxation.excise_overrides import (
     apply_excise_overrides,
     excise_rate_from_override,
     load_excise_overrides,
+    orphan_excise_overrides,
 )
 from openfisca_ceq.tools.indirect_taxation.variables_generator import (
     ExciseRate,
@@ -211,4 +213,42 @@ def test_prorata_taux_litteral_date_en_cours_d_annee():
     rate = 0.15 * 174 / 365
     assert (
         abs(calculate(system, "2021", {"01.1.9": 100}) - 100 * rate / (1 + rate)) < 1e-6
+    )
+
+
+def test_surcharge_orpheline_detectee():
+    table = overrides(
+        ("01.1.9", "Bouillon", "droits_accises.bouillons", ""),
+        ("09.9", "Inconnu", "droits_accises.cafe", ""),
+        # libellé changé dans une nouvelle version de la nomenclature
+        ("01.2", "Thé", "droits_accises.the", ""),
+    )
+    orphans = orphan_excise_overrides(nomenclature(), table)
+    assert orphans.libelle.tolist() == ["Inconnu", "Thé"]
+
+
+def country_nomenclature(country):
+    """Nomenclature ``Produits_<CODE>.xlsx`` du pays ; test sauté si elle est absente (CI)."""
+    try:
+        from openfisca_ceq.tools.indirect_taxation.tax_benefit_system_indirect_taxation_completion import (
+            country_tax_rate_by_code_coicop,
+        )
+
+        return country_tax_rate_by_code_coicop(country)
+    except (configparser.Error, AssertionError, FileNotFoundError, KeyError) as error:
+        pytest.skip(f"Nomenclature de {country} indisponible : {error}")
+
+
+@pytest.mark.parametrize("country", PAYS)
+def test_aucune_surcharge_orpheline(country):
+    """Chaque surcharge trouve son produit dans la nomenclature (code et libellé).
+
+    Lit seulement ``Produits_<CODE>.xlsx`` (configuration ``raw_data.ini``) ; sauté en CI.
+    """
+    orphans = orphan_excise_overrides(
+        country_nomenclature(country), load_excise_overrides(country)
+    )
+    assert orphans.empty, (
+        f"Surcharges sans produit ({country}) : "
+        f"{orphans[['code_coicop', 'libelle']].values.tolist()}"
     )

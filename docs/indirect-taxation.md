@@ -53,7 +53,9 @@ taxé et leur total `droits_accises` (accise comprise dans le prix hors TVA :
       signalée à chaque construction.
 
    Chaque ligne porte `texte`, `article` et `source` (refusée sinon) et, en `commentaire`, la
-   raison de la surcharge. Une ligne qui ne trouve pas son produit est signalée.
+   raison de la surcharge. Une ligne qui ne trouve pas son produit est signalée à la
+   construction, et le test `test_aucune_surcharge_orpheline` échoue (il lit la seule
+   nomenclature et est sauté en CI, faute de fichier).
 3. **Date** (prorata temporis, décision Q258 a) : le taux appliqué est le taux moyen de la
    période simulée, pondéré par jours. Les dates de changement sont celles du paramètre et la
    `date_effet` de la surcharge ; les jours sans valeur comptent pour 0. Un taux entré en

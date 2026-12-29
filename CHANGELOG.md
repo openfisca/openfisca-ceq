@@ -15,6 +15,10 @@
   d'Ivoire, 2018) compte au prorata au lieu de valoir 0.
 * Sénégal, « Huiles vegetales » : accise nulle (`exonere`), le poste étant supposé n'être que de
   l'huile d'arachide, exclue de l'accise de 10 % sur les autres corps gras (décision Q321 a).
+* `orphan_excise_overrides` liste les surcharges qui ne trouvent plus leur produit (code et
+  libellé) ; le test `test_aucune_surcharge_orpheline` l'exige vide pour chaque pays, d'après la
+  seule nomenclature `Produits_<CODE>.xlsx` (sauté si la configuration est absente, donc en CI).
+  `country_tax_rate_by_code_coicop` isole la lecture de la nomenclature.
 * Ordre de lecture documenté dans `docs/indirect-taxation.md`, section « Accises ».
 
 ## 3.1.0 - Accises ad valorem par produit (décision Q220 a)

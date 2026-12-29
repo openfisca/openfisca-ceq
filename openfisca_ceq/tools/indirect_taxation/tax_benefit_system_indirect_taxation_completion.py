@@ -106,6 +106,27 @@ def excise_parameter_by_code_coicop(country, tax_rate_by_code_coicop):
     return result
 
 
+def country_tax_rate_by_code_coicop(country, filter_expression="bien_durable == 0"):
+    """Table des postes du pays (code dédoublonné, libellé, TVA, douane, accise).
+
+    Même lecture que ``add_coicop_item_to_tax_benefit_system`` ; ne lit que la
+    nomenclature ``Produits_<CODE>.xlsx`` (pas de données d'enquête).
+    """
+    # Copie : la liste du module ne doit pas être modifiée d'un appel à l'autre.
+    tax_variables = list(indirect_tax_by_country.get(country, []))
+    if "droits_douane" in tax_variables and "part_importation" not in tax_variables:
+        tax_variables.append("part_importation")
+    fillna = {"part_importation": 0} if "part_importation" in tax_variables else {}
+    if country in excise_by_country:
+        excise_column = excise_by_country[country][0]
+        tax_variables.append(excise_column)
+        fillna[excise_column] = "exonere"
+    fillna = fillna or None
+    return build_tax_rate_by_code_coicop(
+        country, tax_variables, fillna=fillna, filter_expression=filter_expression
+    )
+
+
 def add_coicop_item_to_tax_benefit_system(tax_benefit_system, country):
     filter_expression = "bien_durable == 0"
     label_by_code_coicop = (
@@ -119,18 +140,8 @@ def add_coicop_item_to_tax_benefit_system(tax_benefit_system, country):
     log.debug(label_by_code_coicop)
     log.debug(tax_benefit_system.variables.keys())
     generate_postes_variables(tax_benefit_system, label_by_code_coicop)
-    # Copie : la liste du module ne doit pas être modifiée d'un appel à l'autre.
-    tax_variables = list(indirect_tax_by_country.get(country, []))
-    if "droits_douane" in tax_variables and "part_importation" not in tax_variables:
-        tax_variables.append("part_importation")
-    fillna = {"part_importation": 0} if "part_importation" in tax_variables else {}
-    if country in excise_by_country:
-        excise_column = excise_by_country[country][0]
-        tax_variables.append(excise_column)
-        fillna[excise_column] = "exonere"
-    fillna = fillna or None
-    tax_rate_by_code_coicop = build_tax_rate_by_code_coicop(
-        country, tax_variables, fillna=fillna, filter_expression=filter_expression
+    tax_rate_by_code_coicop = country_tax_rate_by_code_coicop(
+        country, filter_expression=filter_expression
     )
     tax_name = "tva"
     null_rates = ["exonere"]

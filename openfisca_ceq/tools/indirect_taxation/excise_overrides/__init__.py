@@ -67,6 +67,28 @@ def excise_rate_from_override(row):
     return ExciseRate(rate=rate, date_effet=date_effet)
 
 
+def matching_codes(tax_rate_by_code_coicop, row):
+    """Codes dédoublonnés de la nomenclature qui portent le code et le libellé de ``row``."""
+    base_code = tax_rate_by_code_coicop.code_coicop.str.replace(
+        r"_item_\d+$", "", regex=True
+    )
+    return tax_rate_by_code_coicop.loc[
+        (base_code == row["code_coicop"].strip("0"))
+        & (tax_rate_by_code_coicop.label_variable == row["libelle"]),
+        "code_coicop",
+    ].tolist()
+
+
+def orphan_excise_overrides(tax_rate_by_code_coicop, overrides):
+    """Lignes de surcharge qui ne trouvent pas leur produit dans la nomenclature."""
+    if overrides.empty:
+        return overrides
+    found = overrides.apply(
+        lambda row: bool(matching_codes(tax_rate_by_code_coicop, row)), axis=1
+    )
+    return overrides.loc[~found]
+
+
 def apply_excise_overrides(country, tax_rate_by_code_coicop, excise_by_code, overrides):
     """Applique les surcharges à la correspondance tirée de la nomenclature.
 
@@ -77,14 +99,8 @@ def apply_excise_overrides(country, tax_rate_by_code_coicop, excise_by_code, ove
     result = dict(excise_by_code)
     if overrides.empty or tax_rate_by_code_coicop.empty:
         return result
-    table = tax_rate_by_code_coicop[["code_coicop", "label_variable"]].copy()
-    table["base_code"] = table.code_coicop.str.replace(r"_item_\d+$", "", regex=True)
     for _, row in overrides.iterrows():
-        code = row["code_coicop"].strip("0")
-        matches = table.loc[
-            (table.base_code == code) & (table.label_variable == row["libelle"]),
-            "code_coicop",
-        ].tolist()
+        matches = matching_codes(tax_rate_by_code_coicop, row)
         if not matches:
             log.warning(
                 f"Surcharge d'accise sans produit ({country}) : "
