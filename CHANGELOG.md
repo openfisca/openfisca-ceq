@@ -18,6 +18,13 @@
 * `orphan_excise_overrides` liste les surcharges qui ne trouvent plus leur produit (code et
   libellé) ; le test `test_aucune_surcharge_orpheline` l'exige vide pour chaque pays, d'après la
   seule nomenclature `Produits_<CODE>.xlsx` (sauté si la configuration est absente, donc en CI).
+* Mali, « Boissons alcoolisees et tabac » : taux pondéré par les parts de dépense alcool / tabac
+  (décision Q257 a), calculées sur l'EHCVM Sénégal 2021 faute d'enquête malienne qui sépare les
+  deux postes (40,2195 % / 59,7805 %, pondérées par les poids ménages). `ExciseRate` accepte
+  `scale`/`offset` pour combiner linéairement un paramètre qui varie dans le temps avec une
+  part fixe ; la colonne `accise` des surcharges reconnaît la syntaxe
+  `<part_variable>*<paramètre>+<part_fixe>` (`0.597805*iscp.tabacs+0.201098`, soit 39,24 % avant
+  le 30/09/2022 et 42,23 % depuis).
   `country_tax_rate_by_code_coicop` isole la lecture de la nomenclature.
 * Ordre de lecture documenté dans `docs/indirect-taxation.md`, section « Accises ».
 

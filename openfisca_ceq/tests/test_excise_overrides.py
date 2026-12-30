@@ -216,6 +216,46 @@ def test_prorata_taux_litteral_date_en_cours_d_annee():
     )
 
 
+def test_taux_pondere_combinaison_lineaire():
+    """Q257 a : poste mixte Mali, part de dépense tabac pondérant un paramètre qui varie."""
+    row = dict.fromkeys(EXCISE_OVERRIDE_COLUMNS, "")
+    row.update(
+        libelle="Boissons alcoolisees et tabac",
+        accise="0.597805*iscp.tabacs+0.201098",
+    )
+    assert excise_rate_from_override(row) == ExciseRate(
+        parameter="iscp.tabacs", scale=0.597805, offset=0.201098
+    )
+
+
+def test_taux_pondere_valeur_a_un_instant():
+    """Avant / après le relevéement du taux de tabac de 32 % à 37 % (Mali, décret 2022)."""
+    system = build_system(
+        {
+            "02": ExciseRate(
+                parameter="droits_accises.tabacs", scale=0.597805, offset=0.201098
+            )
+        },
+        excise_parameters={
+            "tabacs": {"values": {"2010-01-01": 0.32, "2022-09-30": 0.37}}
+        },
+    )
+    rate_avant = 0.597805 * 0.32 + 0.201098
+    rate_apres = 0.597805 * 0.37 + 0.201098
+    assert (
+        abs(
+            calculate(system, "2021", {"02": 100}) - 100 * rate_avant / (1 + rate_avant)
+        )
+        < 1e-6
+    )
+    assert (
+        abs(
+            calculate(system, "2023", {"02": 100}) - 100 * rate_apres / (1 + rate_apres)
+        )
+        < 1e-6
+    )
+
+
 def test_surcharge_orpheline_detectee():
     table = overrides(
         ("01.1.9", "Bouillon", "droits_accises.bouillons", ""),

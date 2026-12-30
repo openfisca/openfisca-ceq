@@ -7,6 +7,7 @@ nomenclatures : il se teste sans données.
 """
 
 import logging
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -53,12 +54,28 @@ def load_excise_overrides(country, directory=None):
     return overrides[EXCISE_OVERRIDE_COLUMNS]
 
 
+# Poste mixte pondéré (décision Q257 a) : ``<part_parametre>*<parametre>+<part_fixe>``,
+# par exemple ``0.5978*iscp.tabacs+0.2011`` (part de dépense sur un paramètre qui varie
+# dans le temps + taux constant pondéré de l'autre produit du poste).
+LINEAR_COMBINATION = re.compile(
+    r"^(?P<scale>\d*\.?\d+)\*(?P<parameter>[a-z_][\w.]*)\+(?P<offset>\d*\.?\d+)$"
+)
+
+
 def excise_rate_from_override(row):
     """``ExciseRate`` d'une ligne de surcharge, ``None`` pour ``exonere``."""
     accise = row["accise"]
     date_effet = row["date_effet"] or None
     if accise == "exonere":
         return None
+    match = LINEAR_COMBINATION.match(accise)
+    if match:
+        return ExciseRate(
+            parameter=match["parameter"],
+            scale=float(match["scale"]),
+            offset=float(match["offset"]),
+            date_effet=date_effet,
+        )
     try:
         rate = float(accise)
     except ValueError:

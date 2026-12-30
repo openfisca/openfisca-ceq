@@ -652,12 +652,17 @@ class ExciseRate:
 
     Soit ``parameter`` (chemin sous ``prelevements_obligatoires.impots_indirects`` du
     paquet pays), soit ``rate`` (taux littéral, sourcé dans la surcharge). Avant
-    ``date_effet`` (``AAAA-MM-JJ``), l'accise du poste vaut 0.
+    ``date_effet`` (``AAAA-MM-JJ``), l'accise du poste vaut 0. ``scale`` et ``offset``
+    combinent linéairement un ``parameter`` qui varie dans le temps avec une part fixe
+    (poste mixte pondéré par des parts de dépense, décision Q257 a : valeur appliquée =
+    ``scale * parametre + offset``, sans effet sur un taux littéral ``rate``).
     """
 
     parameter: str | None = None
     rate: float | None = None
     date_effet: str | None = None
+    scale: float = 1.0
+    offset: float = 0.0
 
     def __post_init__(self):
         assert (self.parameter is None) != (self.rate is None), (
@@ -665,7 +670,12 @@ class ExciseRate:
         )
 
     def __str__(self):
-        text = self.parameter if self.parameter is not None else f"taux {self.rate}"
+        if self.parameter is not None:
+            text = self.parameter
+            if self.scale != 1.0 or self.offset != 0.0:
+                text = f"{self.scale} * {text} + {self.offset}"
+        else:
+            text = f"taux {self.rate}"
         return text + (f" depuis le {self.date_effet}" if self.date_effet else "")
 
     def at_instant(self, parameters_at_instant, instant):
@@ -673,7 +683,10 @@ class ExciseRate:
             return 0.0
         if self.rate is not None:
             return self.rate
-        return excise_rate_at_instant(parameters_at_instant, self.parameter)
+        value = excise_rate_at_instant(parameters_at_instant, self.parameter)
+        if value is None:
+            return None
+        return value * self.scale + self.offset
 
     def change_dates(self, parameters_root):
         """Dates (``AAAA-MM-JJ``) où le taux peut changer : date d'effet et dates du paramètre."""

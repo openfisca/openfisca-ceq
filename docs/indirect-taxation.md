@@ -48,6 +48,12 @@ taxé et leur total `droits_accises` (accise comprise dans le prix hors TVA :
     - un chemin de paramètre du paquet pays (`droits_accises.textiles`, `iscp.bouillons`) : le
       paramètre porte taux, dates et références ;
     - un taux littéral (`0.15`), avec `date_effet` obligatoire (avant elle, 0) ;
+    - une **combinaison linéaire** d'un chemin de paramètre et d'une part fixe
+      (`0.597805*iscp.tabacs+0.201098`, décision Q257 a) : poste mixte pondéré par des parts
+      de dépense (deux produits confondus dans la nomenclature, l'un à taux constant et
+      l'autre à un taux du paquet pays qui varie dans le temps) ; valeur appliquée =
+      `part_variable × paramètre + part_fixe`, les dates de changement restant celles du
+      paramètre ;
     - `exonere` : le produit n'est pas taxé, même si la nomenclature le marque ;
     - `lacune` : taux ou champ non établi ; la nomenclature est conservée et la lacune
       signalée à chaque construction.
@@ -62,6 +68,17 @@ taxé et leur total `droits_accises` (accise comprise dans le prix hors TVA :
    vigueur en cours d'année compte au prorata : bouillons au Sénégal (15 % au 11/07/2021,
    soit 174 jours sur 365 en 2021), boissons en Côte d'Ivoire (02/01/2018, puis nouveau taux
    au 15/02/2018).
+
+**Poste mixte pondéré par une part de dépense** (décision Q257 a, 30/12/2026) : « Boissons
+alcoolisées et tabac » au Mali mélange deux produits (alcool à 50 %, tabac à 32 % puis 37 %
+depuis le 30/09/2022) sous un seul code de la nomenclature, qui ne porte que le taux du tabac.
+Faute d'enquête malienne qui sépare les deux postes, la part de chacun est calculée sur
+l'EHCVM Sénégal 2021 (`TaxeIneq_prdt_SEN_2021.dta`, `prod_id` 88 = boissons alcoolisées, 105 =
+tabac ; builder `openfisca-ceq-afrique-ouest`), pondérée par les poids ménages (`pond_i`) :
+part alcool 40,2195 %, part tabac 59,7805 %. Le taux appliqué combine la part fixe (alcool à
+50 %) et la part variable sur le taux de tabac du paquet pays, d'où `0.597805*iscp.tabacs
++ 0.201098` dans `mali.csv` : 39,24 % avant le 30/09/2022, 42,23 % depuis. Source et calcul
+détaillés en commentaire de la ligne.
 
 Corriger la nomenclature elle-même reste possible ; la surcharge garde la trace du texte et
 survit à une nouvelle version du fichier Dropbox.
