@@ -1,5 +1,33 @@
 # Changelog
 
+## 3.2.0 - Surcharges d'accise par produit (décision Q252 b)
+
+* Nouveau module `openfisca_ceq.tools.indirect_taxation.excise_overrides` : un fichier
+  `<pays>.csv` par pays (Sénégal, Mali, Côte d'Ivoire), une ligne par produit (code et libellé
+  de la nomenclature, accise, date d'effet, texte, article, source), prioritaire sur la colonne
+  d'accise de la nomenclature. Valeurs : chemin de paramètre du paquet pays, taux littéral daté,
+  `exonere` ou `lacune` (nomenclature conservée, signalée).
+* `generate_excise_variables` accepte un `ExciseRate` (paramètre ou taux littéral, date d'effet)
+  à côté d'un chemin de paramètre.
+* Prorata temporis (décision Q258 a) : le taux d'accise d'un poste est le taux moyen de la
+  période, pondéré par jours (dates du paramètre et `date_effet` de la surcharge). Une taxe
+  entrée en vigueur en cours d'année (bouillons au Sénégal, 11/07/2021 ; boissons en Côte
+  d'Ivoire, 2018) compte au prorata au lieu de valoir 0.
+* Sénégal, « Huiles vegetales » : accise nulle (`exonere`), le poste étant supposé n'être que de
+  l'huile d'arachide, exclue de l'accise de 10 % sur les autres corps gras (décision Q321 a).
+* `orphan_excise_overrides` liste les surcharges qui ne trouvent plus leur produit (code et
+  libellé) ; le test `test_aucune_surcharge_orpheline` l'exige vide pour chaque pays, d'après la
+  seule nomenclature `Produits_<CODE>.xlsx` (sauté si la configuration est absente, donc en CI).
+* Mali, « Boissons alcoolisees et tabac » : taux pondéré par les parts de dépense alcool / tabac
+  (décision Q257 a), calculées sur l'EHCVM Sénégal 2021 faute d'enquête malienne qui sépare les
+  deux postes (40,2195 % / 59,7805 %, pondérées par les poids ménages). `ExciseRate` accepte
+  `scale`/`offset` pour combiner linéairement un paramètre qui varie dans le temps avec une
+  part fixe ; la colonne `accise` des surcharges reconnaît la syntaxe
+  `<part_variable>*<paramètre>+<part_fixe>` (`0.597805*iscp.tabacs+0.201098`, soit 39,24 % avant
+  le 30/09/2022 et 42,23 % depuis).
+  `country_tax_rate_by_code_coicop` isole la lecture de la nomenclature.
+* Ordre de lecture documenté dans `docs/indirect-taxation.md`, section « Accises ».
+
 ## 3.1.0 - Accises ad valorem par produit (décision Q220 a)
 
 * Nouveau générateur `generate_excise_variables` : pour chaque poste taxé, `droits_accises_poste_<code>`
