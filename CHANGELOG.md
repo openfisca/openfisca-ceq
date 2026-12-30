@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.1.0 - Accises ad valorem par produit (décision Q220 a)
+
+* Nouveau générateur `generate_excise_variables` : pour chaque poste taxé, `droits_accises_poste_<code>`
+  = `depenses_ht_poste_<code>` × t / (1 + t) (accise comprise dans le prix hors TVA), et leur total
+  `droits_accises`. Un taux sans valeur à la date simulée donne 0, avec un avertissement.
+* `add_coicop_item_to_tax_benefit_system` lit la colonne d'accise de la nomenclature
+  (`excise_by_country` : `taxes_specifiques` au Sénégal, `iscp` au Mali, `excise tax` en Côte d'Ivoire)
+  et relie chaque catégorie au taux du paquet pays (`prelevements_obligatoires.impots_indirects`).
+  Les catégories sans taux légal ad valorem (`excise_categories_without_rate_by_country`) sont
+  signalées et non calculées. `excise_taxes` reste sans formule dans le cœur : l'étude la relie à
+  `droits_accises`.
+
 ## 3.0.2 - Dossier de configuration d'OpenFisca-Data-Manager 7.8
 
 * `consumption_items_nomenclature` lit `raw_data.ini` dans le dossier de configuration selon l'ordre

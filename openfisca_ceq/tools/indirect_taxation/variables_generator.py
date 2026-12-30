@@ -1,5 +1,6 @@
 import logging
 
+from openfisca_core.errors import ParameterNotFoundError
 from openfisca_core.model_api import YEAR, Variable
 from slugify import slugify
 
@@ -622,3 +623,100 @@ def generate_tariff_variables(
     definitions_by_name.update({tariff_total_func.__name__: tariff_total_func})
 
     tax_benefit_system.add_variable(type(class_name, (Variable,), definitions_by_name))
+
+
+# Accises (droits d'accises, taxes spécifiques, ISCP) : taux ad valorem par produit
+
+
+def excise_rate_at_instant(parameters_at_instant, parameter_path):
+    """Taux d'accise lu sous ``prelevements_obligatoires.impots_indirects``.
+
+    ``parameter_path`` est un chemin pointé relatif à ce nœud (par exemple
+    ``droits_accises.tabacs`` ou ``iscp.tabacs``). Renvoie ``None`` si le paramètre
+    n'a pas de valeur à cette date (taux postérieur à la période simulée).
+    """
+    node = parameters_at_instant.prelevements_obligatoires.impots_indirects
+    try:
+        for key in parameter_path.split("."):
+            node = node[key]
+    except ParameterNotFoundError:
+        return None
+    return node
+
+
+def excise_poste_function_creator(poste_coicop, parameter_path):
+    """Accise d'un poste : ``depenses_ht * t / (1 + t)``.
+
+    Les dépenses hors TVA (``depenses_ht_poste_*``) incluent l'accise, assise sur le
+    prix hors TVA : ``depenses_ht = base * (1 + t)``, d'où l'accise ``base * t``.
+    """
+    variable_name = "depenses_ht_poste_" + slugify(poste_coicop, separator="_")
+
+    def func(entity, period_arg, parameters):
+        depenses_ht = entity(variable_name, period_arg)
+        rate = excise_rate_at_instant(parameters(period_arg.start), parameter_path)
+        if rate is None:
+            log.warning(
+                f"Accise {parameter_path} sans valeur au {period_arg.start} : "
+                f"0 pour le poste {poste_coicop}"
+            )
+            return depenses_ht * 0
+        assert rate >= 0, f"Taux d'accise {parameter_path} négatif : {rate}"
+        return depenses_ht * rate / (1 + rate)
+
+    func.__name__ = "formula"
+    return func
+
+
+def generate_excise_variables(
+    tax_benefit_system, excise_parameter_by_code_coicop, tax_name="droits_accises"
+):
+    """Crée ``<tax_name>_poste_<code>`` pour chaque poste taxé et leur total ``<tax_name>``.
+
+    :param dict excise_parameter_by_code_coicop: code COICOP dédoublonné -> chemin du taux
+        sous ``prelevements_obligatoires.impots_indirects`` du système pays.
+    """
+    household = tax_benefit_system.entities_by_singular()["household"]
+    components = []
+    for poste_coicop, parameter_path in sorted(excise_parameter_by_code_coicop.items()):
+        class_name = "{}_poste_{}".format(
+            tax_name, slugify(poste_coicop, separator="_")
+        )
+        log.debug(f"Creating excise {class_name} ({parameter_path})")
+        tax_benefit_system.add_variable(
+            type(
+                class_name,
+                (Variable,),
+                {
+                    "value_type": float,
+                    "entity": household,
+                    "label": f"{tax_name} du poste {poste_coicop} ({parameter_path})",
+                    "definition_period": YEAR,
+                    "formula": excise_poste_function_creator(
+                        poste_coicop, parameter_path
+                    ),
+                },
+            )
+        )
+        components.append(class_name)
+
+    def total(entity, period_arg):
+        if not components:
+            return entity.empty_array()
+        return sum(entity(name, period_arg) for name in components)
+
+    total.__name__ = "formula"
+    tax_benefit_system.add_variable(
+        type(
+            tax_name,
+            (Variable,),
+            {
+                "value_type": float,
+                "entity": household,
+                "label": f"{tax_name} - total",
+                "definition_period": YEAR,
+                "formula": total,
+            },
+        )
+    )
+    return components
