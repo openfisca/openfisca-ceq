@@ -71,13 +71,14 @@ def build_label_by_code_coicop(
     if additional_variables is None:
         additional_variables = []
     consumption_items = pd.read_excel(consumption_items_file_path)
+    consumption_items = number_consumption_items(
+        consumption_items, new_code_coicop_variable
+    )
+    # Le filtre et le retrait des lignes incomplètes viennent APRÈS la numérotation : un produit garde
+    # le même poste (``<code>_item_<k>``) quel que soit le sous-ensemble demandé (données : toutes les
+    # lignes ; variables : non durables ; taux : non durables à taux renseignés).
     if filter_expression is not None:
         consumption_items = consumption_items.query(filter_expression).copy()
-
-    if new_code_coicop_variable is not None:
-        consumption_items = consumption_items.drop(columns=["code_coicop"]).rename(
-            columns={"nouveau_code_coicop": "code_coicop"}
-        )
     label_by_code_coicop = (
         consumption_items.rename(
             columns={
@@ -85,33 +86,43 @@ def build_label_by_code_coicop(
                 "nom_variable_format_wide": "variable_name",
             }
         )
+        .set_index("deduplicated_code_coicop")
         .filter(
             ["label_variable", "code_coicop", "variable_name", *additional_variables]
         )
         .fillna(fillna)
         .dropna()
         .astype(str)
-        .sort_values("code_coicop")
     )
-    label_by_code_coicop["code_coicop"] = label_by_code_coicop.code_coicop.str.strip(
-        "0"
-    )
-    duplicated_coicop = label_by_code_coicop.loc[
-        label_by_code_coicop.code_coicop.duplicated()
-    ]
-    label_by_code_coicop["deduplicated_code_coicop"] = (
-        label_by_code_coicop.code_coicop.copy()
-    )
-    for code_coicop in duplicated_coicop.code_coicop.unique():
-        n = sum(label_by_code_coicop.code_coicop == code_coicop)
-        enhanced_code_coicops = [code_coicop + "_item_" + str(i + 1) for i in range(n)]
-        label_by_code_coicop.loc[
-            label_by_code_coicop.code_coicop == code_coicop, "deduplicated_code_coicop"
-        ] = enhanced_code_coicops
-
-    assert not label_by_code_coicop.deduplicated_code_coicop.duplicated().any()
-    label_by_code_coicop = label_by_code_coicop.set_index("deduplicated_code_coicop")
+    assert not label_by_code_coicop.index.duplicated().any()
     return label_by_code_coicop.copy()
+
+
+def number_consumption_items(
+    consumption_items, new_code_coicop_variable="nouveau__code"
+):
+    """Numérote les produits d'une nomenclature : colonne ``deduplicated_code_coicop``.
+
+    Code COICOP débarrassé de ses zéros de tête et de queue ; s'il est porté par plusieurs produits,
+    suffixe ``_item_<k>``, k suivant l'ordre des lignes du fichier (tri stable). La numérotation est
+    faite une seule fois, sur toutes les lignes à code et libellé renseignés, avant tout filtre : elle
+    ne dépend donc pas du sous-ensemble de lignes que demande l'appelant. Lignes triées par code.
+    """
+    if new_code_coicop_variable is not None:
+        consumption_items = consumption_items.drop(columns=["code_coicop"]).rename(
+            columns={"nouveau_code_coicop": "code_coicop"}
+        )
+    numbered = consumption_items.dropna(subset=["label", "code_coicop"]).copy()
+    numbered["code_coicop"] = numbered.code_coicop.astype(str)
+    numbered = numbered.sort_values("code_coicop", kind="stable")
+    numbered["code_coicop"] = numbered.code_coicop.str.strip("0")
+    rank = numbered.groupby("code_coicop", sort=False).cumcount() + 1
+    count = numbered.groupby("code_coicop", sort=False).code_coicop.transform("size")
+    numbered["deduplicated_code_coicop"] = numbered.code_coicop.where(
+        count == 1, numbered.code_coicop + "_item_" + rank.astype(str)
+    )
+    assert not numbered.deduplicated_code_coicop.duplicated().any()
+    return numbered
 
 
 def build_complete_label_coicop_data_frame(country, file_path=None, deduplicate=True):

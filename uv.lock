@@ -1255,7 +1255,7 @@ wheels = [
 
 [[package]]
 name = "openfisca-ceq"
-version = "3.2.0"
+version = "3.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "importlib-metadata" },
