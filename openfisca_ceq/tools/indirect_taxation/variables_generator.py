@@ -61,7 +61,11 @@ def generate_total_consumption(
 
 
 def generate_depenses_ht_postes_variables(
-    tax_benefit_system, tax_name, tax_rate_by_code_coicop, null_rates=None
+    tax_benefit_system,
+    tax_name,
+    tax_rate_by_code_coicop,
+    null_rates=None,
+    excise_rate_by_code_coicop=None,
 ):
     """Create depenses_ht_poste_code_coicop variables for every code_coicop
     assuming no code coicop dies and resucitates over time
@@ -74,10 +78,19 @@ def generate_depenses_ht_postes_variables(
     :type tax_rate_by_code_coicop: DataFrame
     :param null_rates: The values of the tax rates corresponding to exemption, defaults to []
     :type null_rates: list, optional
+    :param excise_rate_by_code_coicop: code COICOP dédoublonné -> taux d'accise (chemin
+        ``str`` ou ``ExciseRate``). Les postes présents ont un prix hors TVA qui inclut
+        l'accise, assise sur la valeur droits de douane compris : la dépense hors taxes et
+        hors douane retire l'accise avant la douane (openfisca-ceq-afrique-ouest#61,
+        lacune 5). Sans ce dictionnaire, ou hors de lui, rien ne change.
+    :type excise_rate_by_code_coicop: dict, optional
     """
     # Almost identical to openfisca-france-indirect-taxation eponymous function
     if null_rates is None:
         null_rates = []
+    excise_rate_by_code_coicop = {
+        str(code): rate for code, rate in (excise_rate_by_code_coicop or {}).items()
+    }
     reference_rates = sorted(tax_rate_by_code_coicop[tax_name].unique())
 
     functions_by_name_by_poste = {}
@@ -114,6 +127,7 @@ def generate_depenses_ht_postes_variables(
                     imported_share=imported_share.values[0],
                     year_start=year_start,
                     null_rates=null_rates,
+                    excise_rate=excise_rate_by_code_coicop.get(poste_coicop),
                 )
                 dated_func_ht = depenses_ht_postes_function_creator(
                     poste_coicop,
@@ -121,6 +135,7 @@ def generate_depenses_ht_postes_variables(
                     imported_share=imported_share.values[0],
                     year_start=year_start,
                     null_rates=null_rates,
+                    excise_rate=excise_rate_by_code_coicop.get(poste_coicop),
                 )
                 dated_func_ht_hd_sd = depenses_ht_hd_sd_postes_function_creator(
                     poste_coicop,
@@ -129,6 +144,7 @@ def generate_depenses_ht_postes_variables(
                     imported_share=imported_share.values[0],
                     year_start=year_start,
                     null_rates=null_rates,
+                    excise_rate=excise_rate_by_code_coicop.get(poste_coicop),
                 )
                 dated_function_name = f"formula_{year_start}"
 
@@ -200,6 +216,7 @@ def depenses_ht_hd_postes_function_creator(
     imported_share=None,
     year_start=None,
     null_rates=None,
+    excise_rate=None,
 ):
     """Create a function for the pre-tax pre-customs duties expense of a particular poste COICOP
 
@@ -248,6 +265,9 @@ def depenses_ht_hd_postes_function_creator(
             "poste_" + slugify(poste_coicop, separator="_"), period_arg
         )
         depenses_ht = depenses_ttc / (1 + tax_rate_)
+        depenses_ht = depenses_ht / (
+            1 + excise_rate_over_period(entity, period_arg, parameters, excise_rate)
+        )
 
         if tariff:
             assert imported_share is not None
@@ -269,6 +289,7 @@ def depenses_ht_hd_sd_postes_function_creator(
     imported_share=None,
     year_start=None,
     null_rates=None,
+    excise_rate=None,
 ):
     """Create a function for the pre-tax expense of a particular poste COICOP
 
@@ -314,6 +335,9 @@ def depenses_ht_hd_sd_postes_function_creator(
             "poste_" + slugify(poste_coicop, separator="_"), period_arg
         )
         depenses_ht = depenses_ttc / (1 + tax_rate_)
+        depenses_ht = depenses_ht / (
+            1 + excise_rate_over_period(entity, period_arg, parameters, excise_rate)
+        )
 
         if tariff:
             assert imported_share is not None
@@ -329,7 +353,12 @@ def depenses_ht_hd_sd_postes_function_creator(
 
 
 def depenses_ht_postes_function_creator(
-    poste_coicop, tariff=None, imported_share=None, year_start=None, null_rates=None
+    poste_coicop,
+    tariff=None,
+    imported_share=None,
+    year_start=None,
+    null_rates=None,
+    excise_rate=None,
 ):
     """Create a function for the pre-tax expense of a particular poste COICOP
 
@@ -353,7 +382,7 @@ def depenses_ht_postes_function_creator(
     ):
         depenses_ht_hd = entity(
             "depenses_ht_hd_poste_" + slugify(poste_coicop, separator="_"), period_arg
-        )
+        ) * (1 + excise_rate_over_period(entity, period_arg, parameters, excise_rate))
 
         if tariff:
             assert imported_share is not None
@@ -739,6 +768,23 @@ def parameter_change_dates(parameters_root, parameter_path):
     except (AttributeError, KeyError):
         return set()
     return {value.instant_str for value in getattr(node, "values_list", [])}
+
+
+def excise_rate_over_period(entity, period_arg, parameters, excise_rate):
+    """Taux d'accise moyen de la période (prorata temporis, Q258 a), 0 sans accise.
+
+    ``excise_rate`` : ``None`` (poste sans accise), chemin de paramètre (``str``) ou
+    ``ExciseRate``. Un taux sans valeur sur la période vaut 0, comme dans
+    ``excise_poste_function_creator``.
+    """
+    if excise_rate is None:
+        return 0
+    if isinstance(excise_rate, str):
+        excise_rate = ExciseRate(parameter=excise_rate)
+    rate = excise_rate.average_over_period(
+        parameters, period_arg, entity.simulation.tax_benefit_system.parameters
+    )
+    return 0 if rate is None else rate
 
 
 def excise_poste_function_creator(poste_coicop, parameter_path):

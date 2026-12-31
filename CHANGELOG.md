@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.3.0 - Douane assise sur la valeur hors accise
+
+* Les dépenses hors taxes et hors douane (`depenses_ht_hd_poste_*`, `depenses_ht_hd_sd_poste_*`) retirent
+  l'accise du poste avant la douane : l'accise est assise sur la valeur en douane majorée des droits d'entrée,
+  hors TVA (directive n° 03/2009/CM/UEMOA, art. 4). Chaîne : TTC = v × (1 + s × d) × (1 + t) × (1 + TVA).
+  Avant, la valeur en douane incluait l'accise, et la douane des produits importés taxés était surestimée
+  (openfisca/openfisca-ceq-afrique-ouest#61, lacune 5). `depenses_ht_poste_*`, la TVA et l'accise ne changent
+  pas ; seuls la douane et les montants hors douane baissent, sur les postes soumis à accise.
+* `generate_depenses_ht_postes_variables` accepte `excise_rate_by_code_coicop` (même dictionnaire que
+  `generate_excise_variables`) ; sans lui, comportement inchangé. Nouvelle fonction `excise_rate_over_period`.
+
 ## 3.2.1 - Numérotation unique des postes `<code>_item_<k>`
 
 * `build_label_by_code_coicop` numérote les produits une seule fois, sur toutes les lignes de la nomenclature

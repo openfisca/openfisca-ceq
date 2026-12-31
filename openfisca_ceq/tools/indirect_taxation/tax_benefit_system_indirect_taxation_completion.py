@@ -143,13 +143,23 @@ def add_coicop_item_to_tax_benefit_system(tax_benefit_system, country):
     tax_rate_by_code_coicop = country_tax_rate_by_code_coicop(
         country, filter_expression=filter_expression
     )
+    # Surcharges par produit (Q252 b) : prioritaires sur la colonne de la nomenclature.
+    excise_rate_by_code_coicop = apply_excise_overrides(
+        country,
+        tax_rate_by_code_coicop,
+        excise_parameter_by_code_coicop(country, tax_rate_by_code_coicop),
+        load_excise_overrides(country),
+    )
     tax_name = "tva"
     null_rates = ["exonere"]
+    # L'accise est retirée avant la douane : elle est assise sur la valeur droits de
+    # douane compris (openfisca-ceq-afrique-ouest#61, lacune 5).
     generate_depenses_ht_postes_variables(
         tax_benefit_system,
         tax_name,
         tax_rate_by_code_coicop,
         null_rates=null_rates,
+        excise_rate_by_code_coicop=excise_rate_by_code_coicop,
     )
     generate_fiscal_base_variables(
         tax_benefit_system, tax_name, tax_rate_by_code_coicop, null_rates
@@ -164,12 +174,4 @@ def add_coicop_item_to_tax_benefit_system(tax_benefit_system, country):
         tax_benefit_system, "droits_douane", tax_rate_by_code_coicop, null_rates
     )
     # Surcharges par produit (Q252 b) : prioritaires sur la colonne de la nomenclature.
-    generate_excise_variables(
-        tax_benefit_system,
-        apply_excise_overrides(
-            country,
-            tax_rate_by_code_coicop,
-            excise_parameter_by_code_coicop(country, tax_rate_by_code_coicop),
-            load_excise_overrides(country),
-        ),
-    )
+    generate_excise_variables(tax_benefit_system, excise_rate_by_code_coicop)
